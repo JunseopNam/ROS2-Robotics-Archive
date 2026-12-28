@@ -1,0 +1,23 @@
+welding_node:
+  ros__parameters:
+    # 작업대 및 철판 기준 높이 (m)
+    table_top_z: 0.50
+    base_plate_thickness: 0.04
+    weld_line_z: 0.545
+    weld_line_y: 0.65
+
+    # 용접선 시작점 / 끝점 (m, world 좌표계 기준)
+    weld_start:
+      x: -0.20
+      y: 0.65
+      z: 0.545
+    weld_end:
+      x: 0.20
+      y: 0.65
+      z: 0.545
+
+    # 토치 자세 및 이동 파라미터
+    torch_tilt_deg: 45.0       # 노즐 기울기 (도)
+    approach_height: 0.10      # 용접 전/후 위쪽으로 빠져 있는 안전 높이 (m)
+    weld_speed: 0.05           # 용접 이동 속도 (m/s)
+    num_waypoints: 20          # 직선 보간 포인트 개수

@@ -1,0 +1,4 @@
+milk
+bread
+coke_can
+cereal_box
