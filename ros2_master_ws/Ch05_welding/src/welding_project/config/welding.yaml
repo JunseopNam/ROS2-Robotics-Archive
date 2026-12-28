@@ -1,0 +1,5 @@
+seam_center: [0.55, 0.0, 0.51]
+seam_length: 0.30
+gap: 0.003
+speed: 0.02
+tolerance_mm: 1.0

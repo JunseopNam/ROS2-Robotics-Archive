@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="welding_robot">
+
+  <!-- 실행 시 철판 위치 인자 선언(어긋나게) -->
+  <xacro:arg name="seam_x"   default="0.55"/>
+  <xacro:arg name="seam_y"   default="0.0"/>
+  <xacro:arg name="seam_z"   default="0.51"/>
+  <xacro:arg name="seam_yaw" default="0.0"/>
+
+  <!-- 부품 매크로 -->
+  <xacro:include filename="$(find welding_project)/urdf/shapes.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/factory.urdf.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/welding_world.urdf.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/panda_body.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/welding_torch.xacro"/>
+
+  <!-- 최상위 기준 좌표계 -->
+  <link name="world"/>
+
+  <!-- 1. 공장 설비 + 용접장(펜스, 작업대, T자 철판) -->
+  <xacro:factory_props parent="world"/>
+  <xacro:welding_world parent="world"
+    seam_x="$(arg seam_x)" seam_y="$(arg seam_y)"
+    seam_z="$(arg seam_z)" seam_yaw="$(arg seam_yaw)"/>
+
+  <!-- 2. 로봇 팔 본체 -->
+  <xacro:panda_body parent="world" pedestal_h="0.10"/>
+
+  <!-- 3. 도구 (바꾸고 싶으면 이 한 줄만 교체) -->
+  <xacro:welding_torch parent="fr3_link8"/>
+
+</robot>

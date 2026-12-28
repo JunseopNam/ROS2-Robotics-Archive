@@ -1,16 +1,13 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>welding_sim</name>
+  <name>welding_project</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="nams01@todo.todo">nams01</maintainer>
+  <maintainer email="nams03@naver.com">nams01</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-
-  <depend>usrd</depend>
-  <depend>xacro</depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

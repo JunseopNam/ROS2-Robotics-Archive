@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 안전 펜스 매크로 -->
+  <xacro:macro name="fence" params="name parent x y length:=2.4">
+    <xacro:fixed_box name="${name}_post1" parent="${parent}"
+      x="${x}" y="${y - length/2}" z="0.60" sx="0.05" sy="0.05" sz="1.20" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_post2" parent="${parent}"
+      x="${x}" y="${y + length/2}" z="0.60" sx="0.05" sy="0.05" sz="1.20" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_rail1" parent="${parent}"
+      x="${x}" y="${y}" z="1.15" sx="0.04" sy="${length}" sz="0.04" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_rail2" parent="${parent}"
+      x="${x}" y="${y}" z="0.60" sx="0.04" sy="${length}" sz="0.04" rgba="${yellow}"/>
+  </xacro:macro>
+
+  <!-- 용접장 전체 매크로 -->
+  <xacro:macro name="welding_world" params="parent:='world' seam_x:=0.55 seam_y:=0.0 seam_z:=0.51 seam_yaw:=0.0">
+
+    <!-- 1. 앞뒤 안전 펜스 -->
+    <xacro:fence name="fence_front" parent="${parent}" x="1.35" y="0.0"/>
+    <xacro:fence name="fence_back"  parent="${parent}" x="-1.05" y="0.0"/>
+
+    <!-- 2. 작업대 (윗면 z = 0.50) -->
+    <xacro:fixed_box name="work_table" parent="${parent}"
+      x="0.55" y="0.0" z="0.25" sx="0.70" sy="1.00" sz="0.50" rgba="${table}"/>
+
+    <!-- 3. T자 철판 기준점 (원점 = 용접선 정가운데) -->
+    <link name="workpiece_origin"/>
+    <joint name="workpiece_origin_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="workpiece_origin"/>
+      <origin xyz="${seam_x} ${seam_y} ${seam_z}" rpy="0 0 ${seam_yaw}"/>
+    </joint>
+
+    <!-- 바닥 철판 -->
+    <xacro:fixed_box name="base_plate" parent="workpiece_origin"
+      x="0.0" y="0.0" z="-0.005" sx="0.30" sy="0.40" sz="0.01" rgba="${steel}"/>
+
+    <!-- 세운 철판 -->
+    <xacro:fixed_box name="vertical_plate" parent="workpiece_origin"
+      x="0.005" y="0.0" z="0.075" sx="0.01" sy="0.36" sz="0.15" rgba="${steel}"/>
+
+    <!-- 용접선 표시 (collision 없음) -->
+    <xacro:fixed_box name="weld_seam" parent="workpiece_origin"
+      x="0.0" y="0.0" z="0.0" sx="0.006" sy="0.30" sz="0.006"
+      rgba="${seam}" has_collision="false"/>
+
+    <!-- 고정 지그 (세운 철판 뒤쪽 x = +0.10) -->
+    <xacro:fixed_box name="jig_left"  parent="workpiece_origin"
+      x="0.10" y="0.12" z="0.015" sx="0.05" sy="0.04" sz="0.03" rgba="0.15 0.15 0.15 1.0"/>
+    <xacro:fixed_box name="jig_right" parent="workpiece_origin"
+      x="0.10" y="-0.12" z="0.015" sx="0.05" sy="0.04" sz="0.03" rgba="0.15 0.15 0.15 1.0"/>
+
+  </xacro:macro>
+
+</robot>
