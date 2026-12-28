@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
+
+  <xacro:macro name="panda_body" params="parent:='world' prefix:='' x:='0.0' y:='-0.05' pedestal_h:=0.30">
+
+    <!-- 1. 로봇 받침대 (Pedestal) -->
+    <xacro:fixed_box name="${prefix}robot_pedestal" parent="${parent}"
+      x="${x}" y="${y}" z="${float(pedestal_h) / 2.0}" sx="0.32" sy="0.32" sz="${pedestal_h}"
+      rgba="0.22 0.24 0.27 1.0"/>
+
+    <!-- 2. 받침대 위 마운트 프레임 (+Y 작업대 방향으로 90도 회전) -->
+    <joint name="${prefix}world_to_robot_mount" type="fixed">
+      <parent link="${parent}"/>
+      <child link="robot_mount"/>
+      <origin xyz="${x} ${y} ${pedestal_h}" rpy="0 0 1.5708"/>
+    </joint>
+
+    <!-- 3. 7자유도 FR3 팔 본체 (끝단: fr3_link8) -->
+    <xacro:franka_robot
+      robot_type="fr3"
+      include_self_collision_geometry="false"
+      hand="false"
+      ee_id="none"
+      special_connection=""
+      xyz_ee="0 0 0"
+      rpy_ee="0 0 0"
+      tcp_xyz=""
+      tcp_rpy="0 0 0"
+      safety_distance="0.03"
+      with_sc="false"
+      no_prefix="false"
+      arm_prefix=""
+      description_pkg="franka_description"
+      connected_to="robot_mount"/>
+
+    <!-- 4. Gazebo 7축 관절 위치 제어기 (토치 길이를 고려해 손목을 높인 기본 자세) -->
+    <gazebo>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint1</joint_name>
+        <p_gain>300.0</p_gain><i_gain>0.1</i_gain><d_gain>30.0</d_gain>
+        <initial_position>0.0</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint2</joint_name>
+        <p_gain>400.0</p_gain><i_gain>0.1</i_gain><d_gain>40.0</d_gain>
+        <initial_position>-0.55</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint3</joint_name>
+        <p_gain>300.0</p_gain><i_gain>0.1</i_gain><d_gain>30.0</d_gain>
+        <initial_position>0.0</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint4</joint_name>
+        <p_gain>400.0</p_gain><i_gain>0.1</i_gain><d_gain>40.0</d_gain>
+        <initial_position>-1.95</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint5</joint_name>
+        <p_gain>150.0</p_gain><i_gain>0.05</i_gain><d_gain>15.0</d_gain>
+        <initial_position>0.0</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint6</joint_name>
+        <p_gain>150.0</p_gain><i_gain>0.05</i_gain><d_gain>15.0</d_gain>
+        <initial_position>1.40</initial_position>
+      </plugin>
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>fr3_joint7</joint_name>
+        <p_gain>100.0</p_gain><i_gain>0.05</i_gain><d_gain>10.0</d_gain>
+        <initial_position>0.785</initial_position>
+      </plugin>
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>

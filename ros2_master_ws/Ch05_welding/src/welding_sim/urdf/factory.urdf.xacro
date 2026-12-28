@@ -2,81 +2,43 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="welding_factory">
   <xacro:arg name="prefix" default="" />
 
-  <!-- 매크로 불러오기 -->
+  <!-- 부품 매크로 불러오기 -->
   <xacro:include filename="$(find welding_sim)/urdf/welding_world.urdf.xacro"/>
+  <xacro:include filename="$(find welding_sim)/urdf/panda_body.xacro"/>
   <xacro:include filename="$(find welding_sim)/urdf/welding_torch.urdf.xacro"/>
-  <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
 
-  <!-- 기준 월드 링크 -->
   <link name="world"/>
 
-  <!-- 1. 벽 -->
+  <!-- 1~7. 공장 환경 (벽, 펜스, 작업대, 철판, 후드, 용접기, 가스통, 소화기) -->
   <xacro:fixed_box name="$(arg prefix)wall_back" parent="world"
     x="0.0" y="2.2" z="1.5" sx="5.6" sy="0.12" sz="3.0" rgba="${color_wall}"/>
   <xacro:fixed_box name="$(arg prefix)wall_left" parent="world"
     x="-2.8" y="0.0" z="1.5" sx="0.12" sy="4.52" sz="3.0" rgba="${color_wall}"/>
-
-  <!-- 2. 안전 펜스 -->
   <xacro:safety_fence prefix="$(arg prefix)fence_north" parent="world" x="0.0" y="1.6" yaw="0"/>
   <xacro:safety_fence prefix="$(arg prefix)fence_south" parent="world" x="0.0" y="-1.3" yaw="0"/>
-
-  <!-- 3. 작업대 (윗면 z = 0.50) + 바닥 철판 + 세운 철판 -->
   <xacro:fixed_box name="$(arg prefix)work_table" parent="world"
     x="0.0" y="0.65" z="0.25" sx="1.2" sy="0.8" sz="0.50" rgba="${color_table}"/>
-
   <xacro:fixed_box name="$(arg prefix)workpiece" parent="world"
     x="0.0" y="0.65" z="0.52" sx="0.6" sy="0.4" sz="0.04" rgba="0.50 0.52 0.55 1.0"/>
-
   <xacro:fixed_box name="$(arg prefix)vertical_plate" parent="world"
     x="0.0" y="0.67" z="0.66" sx="0.42" sy="0.02" sz="0.24" rgba="0.55 0.58 0.62 1.0"/>
-
-  <!-- 작업대 위 고정 클램프 2개 -->
   <xacro:fixed_box name="$(arg prefix)clamp_left" parent="world"
     x="-0.22" y="0.78" z="0.56" sx="0.05" sy="0.05" sz="0.04" rgba="0.15 0.15 0.15 1.0"/>
   <xacro:fixed_box name="$(arg prefix)clamp_right" parent="world"
     x="0.22" y="0.78" z="0.56" sx="0.05" sy="0.05" sz="0.04" rgba="0.15 0.15 0.15 1.0"/>
-
-  <!-- 4. 집진 후드 -->
   <xacro:fixed_box name="$(arg prefix)fume_hood" parent="world"
     x="0.0" y="0.65" z="2.0" sx="1.3" sy="0.9" sz="0.15" rgba="${color_hood}"/>
-
-  <!-- 5. 용접기 본체 -->
   <xacro:fixed_box name="$(arg prefix)welder_machine" parent="world"
     x="-1.85" y="0.35" z="0.4" sx="0.55" sy="0.45" sz="0.8" rgba="${color_welder}"/>
-
-  <!-- 6. 가스통 (fixed_cylinder) -->
   <xacro:fixed_cylinder name="$(arg prefix)gas_cylinder" parent="world"
     x="-1.85" y="-0.35" z="0.70" radius="0.13" length="1.40" rgba="${color_gas}"/>
-
-  <!-- 7. 소화기 (fixed_cylinder) -->
   <xacro:fixed_cylinder name="$(arg prefix)fire_extinguisher" parent="world"
     x="1.95" y="1.85" z="0.30" radius="0.10" length="0.60" rgba="${color_ext}"/>
 
-  <!-- 8. 7자유도 Panda (Franka Research 3: fr3) -->
-  <joint name="world_to_robot_mount" type="fixed">
-    <parent link="world"/>
-    <child link="robot_mount"/>
-    <origin xyz="0 0 0" rpy="0 0 1.5708"/>
-  </joint>
+  <!-- 8. 로봇 조립: 받침대 + FR3 팔 본체 -->
+  <xacro:panda_body parent="world" prefix="$(arg prefix)"/>
 
-  <xacro:franka_robot
-    robot_type="fr3"
-    include_self_collision_geometry="false"
-    hand="false"
-    ee_id="none"
-    special_connection=""
-    xyz_ee="0 0 0"
-    rpy_ee="0 0 0"
-    tcp_xyz=""
-    tcp_rpy="0 0 0"
-    safety_distance="0.03"
-    with_sc="false"
-    no_prefix="false"
-    arm_prefix=""
-    description_pkg="franka_description"
-    connected_to="robot_mount"/>
-
-  <!-- 9. 엔드이펙터: 용접 토치 부착 -->
+  <!-- 9. 엔드이펙터 부착 (도구를 바꾸고 싶으면 이 한 줄만 교체) -->
   <xacro:welding_torch parent="fr3_link8" prefix="$(arg prefix)"/>
 
 </robot>
