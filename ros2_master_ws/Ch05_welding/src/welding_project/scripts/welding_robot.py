@@ -30,7 +30,7 @@ class WeldingRobot(Node):
         with open(os.path.join(pkg_share, 'config', 'welding_motion.yaml'), 'r', encoding='utf-8') as f:
             self.motion = yaml.safe_load(f)
 
-        # 런치에서 넘겨주는 실제 철판 위치 (shift_mm 반영용)
+        # 런치에서 넘겨주는 실제 철판 위치 (shift_mm)
         self.declare_parameter('seam_x', float(self.cfg['seam_center'][0]))
         self.declare_parameter('seam_z', float(self.cfg['seam_center'][2]))
 
@@ -39,7 +39,7 @@ class WeldingRobot(Node):
         gap = float(self.cfg['gap'])
         self.tolerance_mm = float(self.cfg.get('tolerance_mm', 1.0))
 
-        # 용접선에서 45도 방향으로 3 mm 띄운 '있어야 할 자리'
+        # 용접선에서 45도 방향으로 gap mm 띄운 위치
         self.target_x = seam_x - gap * math.cos(math.radians(45.0))
         self.target_z = seam_z + gap * math.sin(math.radians(45.0))
 
@@ -88,7 +88,6 @@ class WeldingRobot(Node):
     def send_path(self, points, total_sec):
         traj = JointTrajectory()
         traj.joint_names = JOINT_NAMES
-        # points[0]은 이미 도착해 있는 시작점이므로 points[1:]을 균등 시간 배분
         moving_pts = points[1:] if len(points) > 1 else points
         n = len(moving_pts)
         for i, pos in enumerate(moving_pts, start=1):

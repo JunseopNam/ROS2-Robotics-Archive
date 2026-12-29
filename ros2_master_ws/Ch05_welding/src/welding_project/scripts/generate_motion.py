@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""현재 URDF(FR3 + torch.stl)를 직접 파싱해 1 mm 이내 정확도의 welding_motion.yaml 생성"""
 import math
 import os
 import subprocess
