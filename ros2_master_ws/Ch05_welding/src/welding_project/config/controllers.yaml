@@ -5,19 +5,38 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    arm_controller:
+    welder_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
-arm_controller:
+    handler_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+welder_controller:
   ros__parameters:
     joints:
-      - fr3_joint1
-      - fr3_joint2
-      - fr3_joint3
-      - fr3_joint4
-      - fr3_joint5
-      - fr3_joint6
-      - fr3_joint7
+      - r1_fr3_joint1
+      - r1_fr3_joint2
+      - r1_fr3_joint3
+      - r1_fr3_joint4
+      - r1_fr3_joint5
+      - r1_fr3_joint6
+      - r1_fr3_joint7
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+handler_controller:
+  ros__parameters:
+    joints:
+      - r2_fr3_joint1
+      - r2_fr3_joint2
+      - r2_fr3_joint3
+      - r2_fr3_joint4
+      - r2_fr3_joint5
+      - r2_fr3_joint6
+      - r2_fr3_joint7
     command_interfaces:
       - position
     state_interfaces:

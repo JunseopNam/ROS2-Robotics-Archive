@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="vertical_plate">
+    <link name="vertical_plate_link">
+      <inertial>
+        <mass>0.3</mass>
+        <inertia>
+          <ixx>0.0038</ixx><iyy>0.0006</iyy><izz>0.0033</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+        </surface>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
+        <material>
+          <ambient>0.78 0.45 0.20 1.0</ambient>
+          <diffuse>0.78 0.45 0.20 1.0</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- 용접 완료 시 철판 2 <-> 바닥 철판 T자 영구 합체 -->
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>vertical_plate_link</parent_link>
+      <child_model>base_plate</child_model>
+      <child_link>base_plate_link</child_link>
+      <detach_topic>/plate/weld_detach</detach_topic>
+      <attach_topic>/plate/weld_attach</attach_topic>
+      <output_topic>/plate/weld_state</output_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </model>
+</sdf>

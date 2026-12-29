@@ -3,21 +3,22 @@
 
   <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
 
-  <xacro:macro name="panda_body" params="parent:='world' pedestal_h:=0.10">
+  <!-- 1. 로봇 팔 본체 매크로 (prefix로 r1, r2 구분) -->
+  <xacro:macro name="panda_body" params="prefix parent:='world' x:=0.0 y:=0.0 yaw:=0.0 pedestal_h:=0.10">
 
-    <!-- 1. 받침대 -->
-    <xacro:fixed_box name="pedestal" parent="${parent}"
-      x="0.0" y="0.0" z="${pedestal_h / 2.0}" sx="0.26" sy="0.26" sz="${pedestal_h}"
+    <!-- 받침대 -->
+    <xacro:fixed_box name="${prefix}_pedestal" parent="${parent}"
+      x="${x}" y="${y}" z="${pedestal_h / 2.0}" sx="0.26" sy="0.26" sz="${pedestal_h}"
       rgba="0.22 0.24 0.27 1.0"/>
 
-    <!-- 2. 팔 마운트 (franka_robot이 robot_mount 링크를 자동 생성하므로 joint만 작성) -->
-    <joint name="pedestal_to_mount" type="fixed">
+    <!-- 팔 마운트 (franka_robot이 connected_to 링크를 자동 생성) -->
+    <joint name="${prefix}_pedestal_to_mount" type="fixed">
       <parent link="${parent}"/>
-      <child link="robot_mount"/>
-      <origin xyz="0 0 ${pedestal_h}" rpy="0 0 0"/>
+      <child link="${prefix}_mount"/>
+      <origin xyz="${x} ${y} ${pedestal_h}" rpy="0 0 ${yaw}"/>
     </joint>
 
-    <!-- 3. FR3 7축 팔 본체 -->
+    <!-- FR3 7축 팔 본체 (arm_prefix='r1' -> r1_fr3_joint1~7, r1_fr3_link8) -->
     <xacro:franka_robot
       robot_type="fr3"
       include_self_collision_geometry="false"
@@ -31,42 +32,31 @@
       safety_distance="0.03"
       with_sc="false"
       no_prefix="false"
-      arm_prefix=""
+      arm_prefix="${prefix}_"
       description_pkg="franka_description"
-      connected_to="robot_mount"/>
+      connected_to="${prefix}_mount"/>
 
-    <!-- 4. ros2_control 관절 인터페이스 -->
-    <ros2_control name="GazeboSimSystem" type="system">
-      <hardware>
-        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-      </hardware>
+  </xacro:macro>
 
-      <xacro:macro name="ctrl_joint" params="jname init_pos">
-        <joint name="${jname}">
-          <command_interface name="position"/>
-          <state_interface name="position">
-            <param name="initial_value">${init_pos}</param>
-          </state_interface>
-          <state_interface name="velocity"/>
-        </joint>
-      </xacro:macro>
+  <!-- 2. ros2_control 관절 7개 등록용 매크로 -->
+  <xacro:macro name="panda_ctrl_joints" params="prefix">
+    <xacro:macro name="ctrl_joint" params="jname init_pos">
+      <joint name="${jname}">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">${init_pos}</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
 
-      <xacro:ctrl_joint jname="fr3_joint1" init_pos="0.0"/>
-      <xacro:ctrl_joint jname="fr3_joint2" init_pos="-0.5"/>
-      <xacro:ctrl_joint jname="fr3_joint3" init_pos="0.0"/>
-      <xacro:ctrl_joint jname="fr3_joint4" init_pos="-2.1"/>
-      <xacro:ctrl_joint jname="fr3_joint5" init_pos="0.0"/>
-      <xacro:ctrl_joint jname="fr3_joint6" init_pos="1.6"/>
-      <xacro:ctrl_joint jname="fr3_joint7" init_pos="0.785"/>
-    </ros2_control>
-
-    <!-- 5. Gazebo용 ros2_control 플러그인 연결 -->
-    <gazebo>
-      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-        <parameters>$(find welding_project)/config/controllers.yaml</parameters>
-      </plugin>
-    </gazebo>
-
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint1" init_pos="0.0"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint2" init_pos="-0.85"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint3" init_pos="0.0"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint4" init_pos="-2.35"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint5" init_pos="0.0"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint6" init_pos="1.6"/>
+    <xacro:ctrl_joint jname="${prefix}_fr3_joint7" init_pos="0.785"/>
   </xacro:macro>
 
 </robot>
