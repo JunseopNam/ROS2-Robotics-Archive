@@ -4,6 +4,7 @@ from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    OpaqueFunction,
     SetEnvironmentVariable,
     TimerAction,
 )
@@ -13,14 +14,16 @@ from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
-def generate_launch_description():
+def launch_setup(context, *args, **kwargs):
     pkg_share = get_package_share_directory('welding_project')
     franka_share = get_package_share_directory('franka_description')
     xacro_file = os.path.join(pkg_share, 'urdf', 'welding_robot.urdf.xacro')
 
-    seam_x_arg = DeclareLaunchArgument('seam_x', default_value='0.55')
-    seam_z_arg = DeclareLaunchArgument('seam_z', default_value='0.51')
-    seam_yaw_arg = DeclareLaunchArgument('seam_yaw', default_value='0.0')
+    shift_mm = float(LaunchConfiguration('shift_mm').perform(context))
+    base_seam_x = float(LaunchConfiguration('seam_x').perform(context))
+    seam_x = base_seam_x + shift_mm / 1000.0
+    seam_z = float(LaunchConfiguration('seam_z').perform(context))
+    seam_yaw = LaunchConfiguration('seam_yaw').perform(context)
 
     gz_resource_path = (
         f"{os.path.dirname(pkg_share)}:"
@@ -34,9 +37,9 @@ def generate_launch_description():
 
     robot_desc = Command([
         'xacro ', xacro_file,
-        ' seam_x:=', LaunchConfiguration('seam_x'),
-        ' seam_z:=', LaunchConfiguration('seam_z'),
-        ' seam_yaw:=', LaunchConfiguration('seam_yaw'),
+        f' seam_x:={seam_x:.6f}',
+        f' seam_z:={seam_z:.6f}',
+        f' seam_yaw:={seam_yaw}',
     ])
 
     gz_sim = IncludeLaunchDescription(
@@ -104,16 +107,17 @@ def generate_launch_description():
             Node(
                 package='welding_project',
                 executable='welding_robot',
-                parameters=[{'use_sim_time': True}],
+                parameters=[{
+                    'use_sim_time': True,
+                    'seam_x': seam_x,
+                    'seam_z': seam_z,
+                }],
                 output='screen',
             )
         ],
     )
 
-    return LaunchDescription([
-        seam_x_arg,
-        seam_z_arg,
-        seam_yaw_arg,
+    return [
         set_gz_path,
         gz_sim,
         clock_bridge,
@@ -122,4 +126,14 @@ def generate_launch_description():
         jsb_spawner,
         arm_spawner,
         weld_node,
+    ]
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument('seam_x', default_value='0.55'),
+        DeclareLaunchArgument('seam_z', default_value='0.51'),
+        DeclareLaunchArgument('seam_yaw', default_value='0.0'),
+        DeclareLaunchArgument('shift_mm', default_value='0.0'),
+        OpaqueFunction(function=launch_setup),
     ])

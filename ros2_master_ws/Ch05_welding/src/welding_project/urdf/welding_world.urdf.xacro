@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- 안전 펜스 매크로 -->
+  <!-- 안전 펜스 매크로(앞,뒤) -->
   <xacro:macro name="fence" params="name parent x y length:=2.4">
     <xacro:fixed_box name="${name}_post1" parent="${parent}"
       x="${x}" y="${y - length/2}" z="0.60" sx="0.05" sy="0.05" sz="1.20" rgba="${yellow}"/>
@@ -13,6 +13,18 @@
       x="${x}" y="${y}" z="0.60" sx="0.04" sy="${length}" sz="0.04" rgba="${yellow}"/>
   </xacro:macro>
 
+    <!-- 안전 펜스 매크로(좌,우) -->
+  <xacro:macro name="fence_side" params="name parent x y length:=2.4">
+    <xacro:fixed_box name="${name}_post1" parent="${parent}"
+      x="${x - length/2}" y="${y}" z="0.60" sx="0.05" sy="0.05" sz="1.20" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_post2" parent="${parent}"
+      x="${x + length/2}" y="${y}" z="0.60" sx="0.05" sy="0.05" sz="1.20" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_rail1" parent="${parent}"
+      x="${x}" y="${y}" z="1.15" sx="${length}" sy="0.04" sz="0.04" rgba="${yellow}"/>
+    <xacro:fixed_box name="${name}_rail2" parent="${parent}"
+      x="${x}" y="${y}" z="0.60" sx="${length}" sy="0.04" sz="0.04" rgba="${yellow}"/>
+  </xacro:macro>
+
   <!-- 용접장 전체 매크로 -->
   <xacro:macro name="welding_world" params="parent:='world' seam_x:=0.55 seam_y:=0.0 seam_z:=0.51 seam_yaw:=0.0">
 
@@ -20,11 +32,20 @@
     <xacro:fence name="fence_front" parent="${parent}" x="1.35" y="0.0"/>
     <xacro:fence name="fence_back"  parent="${parent}" x="-1.05" y="0.0"/>
 
-    <!-- 2. 작업대 (윗면 z = 0.50) -->
-    <xacro:fixed_box name="work_table" parent="${parent}"
-      x="0.55" y="0.0" z="0.25" sx="0.70" sy="1.00" sz="0.50" rgba="${table}"/>
+    <!-- 도전 과제 1. 양옆 안전 펜스 -->
+    <xacro:fence_side name="fence_right" parent="${parent}" x="0.15" y="-1.20"/>
+    <xacro:fence_side name="fence_left" parent="${parent}" x="0.15" y="1.20"/>
 
-    <!-- 3. T자 철판 기준점 (원점 = 용접선 정가운데) -->
+    <!-- 2. 작업대 -->
+    <xacro:fixed_box name="work_table" parent="${parent}" x="0.55" y="0.0" z="0.25" sx="0.70" sy="1.00" sz="0.50" rgba="${table}"/>
+
+    <!-- 도전 과제 2. 공구함 -->
+    <xacro:fixed_box name="toolbox" parent="${parent}" x="0.65" y="-0.36" z="0.54" sx="0.24" sy="0.12" sz="0.08" rgba="${red}"/>
+    <xacro:fixed_box name="toolbox_handle1" parent="${parent}" x="0.565" y="-0.36" z="0.585" sx="0.01" sy="0.01" sz="0.01" rgba="${yellow}"/>
+    <xacro:fixed_box name="toolbox_handle2" parent="${parent}" x="0.735" y="-0.36" z="0.585" sx="0.01" sy="0.01" sz="0.01" rgba="${yellow}"/>
+    <xacro:fixed_box name="toolbox_handle3" parent="${parent}" x="0.65" y="-0.36" z="0.59" sx="0.18" sy="0.01" sz="0.01" rgba="${yellow}"/>
+
+    <!-- 3. T자 철판 기준점 -->
     <link name="workpiece_origin"/>
     <joint name="workpiece_origin_joint" type="fixed">
       <parent link="${parent}"/>
@@ -45,7 +66,7 @@
       x="0.0" y="0.0" z="0.0" sx="0.006" sy="0.30" sz="0.006"
       rgba="${seam}" has_collision="false"/>
 
-    <!-- 고정 지그 (세운 철판 뒤쪽 x = +0.10) -->
+    <!-- 고정 지그 -->
     <xacro:fixed_box name="jig_left"  parent="workpiece_origin"
       x="0.10" y="0.12" z="0.015" sx="0.05" sy="0.04" sz="0.03" rgba="0.15 0.15 0.15 1.0"/>
     <xacro:fixed_box name="jig_right" parent="workpiece_origin"

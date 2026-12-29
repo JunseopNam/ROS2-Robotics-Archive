@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- 공통 색상 -->
-  <xacro:property name="steel"   value="0.55 0.58 0.62 1.0"/>
+  <xacro:property name="steel"   value="0.78 0.45 0.20 1.0"/> <!--"0.55 0.58 0.62 1.0"-->
   <xacro:property name="yellow"  value="0.95 0.78 0.10 1.0"/>
   <xacro:property name="wall"    value="0.82 0.82 0.82 1.0"/>
   <xacro:property name="table"   value="0.45 0.48 0.52 1.0"/>
