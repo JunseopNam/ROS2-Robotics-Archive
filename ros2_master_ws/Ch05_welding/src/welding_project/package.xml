@@ -3,8 +3,8 @@
 <package format="3">
   <name>welding_project</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="nams03@naver.com">nams01</maintainer>
+  <description>Make welding_project</description>
+  <maintainer email="nams01@example.com">nams01</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

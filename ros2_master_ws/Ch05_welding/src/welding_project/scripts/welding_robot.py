@@ -12,6 +12,7 @@ from rclpy.node import Node
 from std_msgs.msg import Empty
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 import tf2_ros
+from std_msgs.msg import Bool, Empty, Float64
 
 
 R1_JOINTS = [f'r1_fr3_joint{i}' for i in range(1, 8)]
@@ -30,6 +31,12 @@ class DualWeldingRobot(Node):
 
         self.declare_parameter('seam_x', float(self.cfg['seam_center'][0]))
         self.declare_parameter('seam_z', float(self.cfg['seam_center'][2]))
+        self.force_en_pub = self.create_publisher(Bool, '/welder_controller/force_control_enable', 10)
+        self.cur_force = 0.0
+        self.force_sub = self.create_subscription(
+            Float64, '/welder_controller/contact_force',
+            lambda msg: setattr(self, 'cur_force', msg.data), 10
+        )
 
         seam_x = self.get_parameter('seam_x').value
         seam_z = self.get_parameter('seam_z').value
@@ -157,8 +164,19 @@ class DualWeldingRobot(Node):
 
             weld = self.motion['welder_weld']
             self.get_logger().info(weld['step'])
+            self.force_en_pub.publish(Bool(data=True))  # 10N 힘 유지 제어 ON
             self.send_path(self.welder_pub, R1_JOINTS, weld['points'], float(weld['sec']))
-            worst = self.wait_sim(float(weld['sec']), measure=True)
+
+            # 10토막으로 나누어 토막별 누른 힘(N) 출력
+            seg_sec = float(weld['sec']) / 10.0
+            worst = 0.0
+            for seg in range(1, 11):
+                w = self.wait_sim(seg_sec, measure=True)
+                worst = max(worst, w)
+                status = 'OK' if 8.0 <= self.cur_force <= 12.0 else '주의'
+                self.get_logger().info(f'  [용접 토막 {seg:2d}/10] 누른 힘: {self.cur_force:5.2f} N ({status})')
+
+            self.force_en_pub.publish(Bool(data=False))  # 힘 제어 OFF
             self.wait_sim(0.3)
 
             # 3. 용접 성공 시 두 철판 T자 합체

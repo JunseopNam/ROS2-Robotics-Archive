@@ -1,0 +1,7 @@
+<library path="welding_ctrl">
+  <class name="welding_ctrl/ForceLimitController" type="welding_ctrl::ForceLimitController" base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Trajectory-tracking PID effort controller with per-joint force/torque clamping.
+    </description>
+  </class>
+</library>

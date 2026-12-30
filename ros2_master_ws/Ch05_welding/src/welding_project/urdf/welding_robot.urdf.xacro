@@ -24,12 +24,20 @@
   <xacro:panda_body prefix="r2" parent="world" x="1.12" y="0.0" yaw="3.14159265" pedestal_h="0.10"/>
   <xacro:magnetic_gripper parent="r2_fr3_link8" prefix="r2"/>
 
-  <!-- 4. 두 로봇 14축 통합 ros2_control -->
+  <!-- 4. 두 로봇 14축 + 토치 스프링 1축 통합 ros2_control -->
   <ros2_control name="GazeboSimSystem" type="system">
     <hardware>
       <plugin>gz_ros2_control/GazeboSimSystem</plugin>
     </hardware>
     <xacro:panda_ctrl_joints prefix="r1"/>
+    <joint name="torch_spring_joint">
+      <command_interface name="effort"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
     <xacro:panda_ctrl_joints prefix="r2"/>
   </ros2_control>
 
@@ -39,6 +47,9 @@
       <parameters>$(find welding_project)/config/controllers.yaml</parameters>
     </plugin>
 
+    <!-- Force/Torque 센서 활성화 플러그인 -->
+    <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
+    
     <!-- 로봇 2 손목 <-> 철판 2 자석 부착/해제 -->
     <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
       <parent_link>r2_fr3_link7</parent_link>

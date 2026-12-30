@@ -15,10 +15,11 @@
           <color rgba="0.22 0.24 0.27 1.0"/>
         </material>
       </visual>
+      <!-- 철판보다 15mm+ 여유 있게 뒤쪽으로 축소 (tool_tip만 닿도록 수정) -->
       <collision>
-        <origin xyz="0.05 0.0 0.09" rpy="0 0.45 0"/>
+        <origin xyz="0.025 0.0 0.045" rpy="0 0.45 0"/>
         <geometry>
-          <cylinder radius="0.025" length="0.18"/>
+          <cylinder radius="0.015" length="0.10"/>
         </geometry>
       </collision>
       <inertial>
@@ -28,31 +29,56 @@
       </inertial>
     </link>
 
-    <!-- fr3_joint7 -->
     <joint name="torch_mount_joint" type="fixed">
       <parent link="${parent}"/>
       <child link="torch_body"/>
       <origin xyz="0 0 0" rpy="0 0 -0.7854"/>
     </joint>
 
-    <!-- 2. 와이어 끝점 -->
+    <!-- 2. 와이어 끝점 (150g 컴플라이언스 팁) -->
     <link name="tool_tip">
       <visual>
-        <geometry>
-          <sphere radius="0.004"/>
-        </geometry>
-        <material name="tip_orange">
-          <color rgba="1.0 0.35 0.05 1.0"/>
-        </material>
+        <geometry><sphere radius="0.004"/></geometry>
+        <material name="tip_orange"><color rgba="1.0 0.35 0.05 1.0"/></material>
       </visual>
+      <collision>
+        <geometry><sphere radius="0.004"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.15"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
     </link>
 
-    <!-- 계산된 노즐 끝 좌표 및 방향 -->
-    <joint name="tool_tip_joint" type="fixed">
+    <!-- 토치 축(Z) 방향으로 움직이는 스프링 컴플라이언스 조인트 -->
+    <joint name="torch_spring_joint" type="prismatic">
       <parent link="torch_body"/>
       <child link="tool_tip"/>
       <origin xyz="0.1002 0.0000 0.1764" rpy="0 1.0604 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-0.020" upper="0.005" effort="50.0" velocity="1.0"/>
+      <dynamics damping="10.0" friction="0.0"/>
     </joint>
+
+    <!-- 용접선 이동 중 끼임(stick-slip) 방지용 저마찰 설정 -->
+    <gazebo reference="tool_tip">
+      <mu1>0.02</mu1>
+      <mu2>0.02</mu2>
+    </gazebo>
+
+    <!-- Gazebo Force/Torque 센서 -->
+    <gazebo reference="torch_mount_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+      <sensor name="torch_ft_sensor" type="force_torque">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/torch/ft</topic>
+        <force_torque>
+          <frame>child</frame>
+          <measure_direction>child_to_parent</measure_direction>
+        </force_torque>
+      </sensor>
+    </gazebo>
 
   </xacro:macro>
 

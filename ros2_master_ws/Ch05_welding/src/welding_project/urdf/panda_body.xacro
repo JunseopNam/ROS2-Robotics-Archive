@@ -3,7 +3,7 @@
 
   <xacro:include filename="$(find franka_description)/robots/common/franka_robot.xacro"/>
 
-  <!-- 1. 로봇 팔 본체 매크로 (prefix로 r1, r2 구분) -->
+  <!-- 1. 로봇 팔 본체 매크로 -->
   <xacro:macro name="panda_body" params="prefix parent:='world' x:=0.0 y:=0.0 yaw:=0.0 pedestal_h:=0.10">
 
     <!-- 받침대 -->
@@ -11,14 +11,14 @@
       x="${x}" y="${y}" z="${pedestal_h / 2.0}" sx="0.26" sy="0.26" sz="${pedestal_h}"
       rgba="0.22 0.24 0.27 1.0"/>
 
-    <!-- 팔 마운트 (franka_robot이 connected_to 링크를 자동 생성) -->
+    <!-- 팔 마운트 -->
     <joint name="${prefix}_pedestal_to_mount" type="fixed">
       <parent link="${parent}"/>
       <child link="${prefix}_mount"/>
       <origin xyz="${x} ${y} ${pedestal_h}" rpy="0 0 ${yaw}"/>
     </joint>
 
-    <!-- FR3 7축 팔 본체 (arm_prefix='r1' -> r1_fr3_joint1~7, r1_fr3_link8) -->
+    <!-- FR3 7축 팔 본체 -->
     <xacro:franka_robot
       robot_type="fr3"
       include_self_collision_geometry="false"
@@ -47,6 +47,7 @@
           <param name="initial_value">${init_pos}</param>
         </state_interface>
         <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
     </xacro:macro>
 

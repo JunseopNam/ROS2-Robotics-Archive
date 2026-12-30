@@ -59,6 +59,7 @@ def launch_setup(context, *args, **kwargs):
             '/magnet/detach@std_msgs/msg/Empty]gz.msgs.Empty',
             '/plate/weld_attach@std_msgs/msg/Empty]gz.msgs.Empty',
             '/plate/weld_detach@std_msgs/msg/Empty]gz.msgs.Empty',
+            '/torch/ft@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench',
         ],
         output='screen',
     )

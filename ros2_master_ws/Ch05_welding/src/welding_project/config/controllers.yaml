@@ -6,10 +6,10 @@ controller_manager:
       type: joint_state_broadcaster/JointStateBroadcaster
 
     welder_controller:
-      type: joint_trajectory_controller/JointTrajectoryController
+      type: welding_ctrl/ForceLimitController
 
     handler_controller:
-      type: joint_trajectory_controller/JointTrajectoryController
+      type: welding_ctrl/ForceLimitController
 
 welder_controller:
   ros__parameters:
@@ -21,11 +21,17 @@ welder_controller:
       - r1_fr3_joint5
       - r1_fr3_joint6
       - r1_fr3_joint7
-    command_interfaces:
-      - position
-    state_interfaces:
-      - position
-      - velocity
+    initial_positions: [0.0, -0.85, 0.0, -2.35, 0.0, 1.6, 0.785]
+    spring_joint: "torch_spring_joint"
+    ft_topic: "/torch/ft"
+    target_force: 10.0
+    spring_k: 200.0
+    spring_d: 4.0
+    force_ramp_rate: 20.0
+    force_ki: 2.0
+    min_spring_effort: -5.0
+    max_spring_effort: 15.0
+    pub_divider: 5
 
 handler_controller:
   ros__parameters:
@@ -37,8 +43,6 @@ handler_controller:
       - r2_fr3_joint5
       - r2_fr3_joint6
       - r2_fr3_joint7
-    command_interfaces:
-      - position
-    state_interfaces:
-      - position
-      - velocity
+    initial_positions: [0.0, -0.85, 0.0, -2.35, 0.0, 1.6, 0.785]
+    spring_joint: ""
+    ft_topic: ""
