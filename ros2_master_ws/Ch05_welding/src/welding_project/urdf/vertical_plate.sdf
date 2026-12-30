@@ -1,38 +1,799 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
   <model name="vertical_plate">
+    <self_collide>true</self_collide>
     <link name="vertical_plate_link">
+      <self_collide>true</self_collide>
       <inertial>
-        <mass>0.3</mass>
+        <mass>1.0</mass>
         <inertia>
-          <ixx>0.0038</ixx><iyy>0.0006</iyy><izz>0.0033</izz>
+          <ixx>0.0110</ixx><iyy>0.0020</iyy><izz>0.0100</izz>
           <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
         </inertia>
       </inertial>
-      <collision name="collision">
+      <collision name="plate_col">
         <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
         <surface>
-          <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd></ode></contact>
         </surface>
       </collision>
-      <visual name="visual">
+      <visual name="plate_vis">
         <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
         <material>
-          <ambient>0.78 0.45 0.20 1.0</ambient>
-          <diffuse>0.78 0.45 0.20 1.0</diffuse>
+          <ambient>0.55 0.58 0.62 1.0</ambient>
+          <diffuse>0.55 0.58 0.62 1.0</diffuse>
+        </material>
+      </visual>
+      
+      <collision name="bead_upper_01_col">
+        <pose>-0.00425 0.15000 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_01_vis">
+        <pose>-0.00425 0.15000 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_02_col">
+        <pose>-0.00539 0.13696 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_02_vis">
+        <pose>-0.00539 0.13696 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_03_col">
+        <pose>-0.00518 0.12391 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_03_vis">
+        <pose>-0.00518 0.12391 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_04_col">
+        <pose>-0.00387 0.11087 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_04_vis">
+        <pose>-0.00387 0.11087 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_05_col">
+        <pose>-0.00301 0.09783 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_05_vis">
+        <pose>-0.00301 0.09783 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_06_col">
+        <pose>-0.00361 0.08478 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_06_vis">
+        <pose>-0.00361 0.08478 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_07_col">
+        <pose>-0.00497 0.07174 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_07_vis">
+        <pose>-0.00497 0.07174 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_08_col">
+        <pose>-0.00548 0.05870 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_08_vis">
+        <pose>-0.00548 0.05870 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_09_col">
+        <pose>-0.00453 0.04565 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_09_vis">
+        <pose>-0.00453 0.04565 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_10_col">
+        <pose>-0.00325 0.03261 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_10_vis">
+        <pose>-0.00325 0.03261 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_11_col">
+        <pose>-0.00316 0.01957 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_11_vis">
+        <pose>-0.00316 0.01957 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_12_col">
+        <pose>-0.00435 0.00652 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_12_vis">
+        <pose>-0.00435 0.00652 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_13_col">
+        <pose>-0.00543 -0.00652 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_13_vis">
+        <pose>-0.00543 -0.00652 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_14_col">
+        <pose>-0.00511 -0.01957 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_14_vis">
+        <pose>-0.00511 -0.01957 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_15_col">
+        <pose>-0.00377 -0.03261 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_15_vis">
+        <pose>-0.00377 -0.03261 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_16_col">
+        <pose>-0.00300 -0.04565 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_16_vis">
+        <pose>-0.00300 -0.04565 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_17_col">
+        <pose>-0.00371 -0.05870 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_17_vis">
+        <pose>-0.00371 -0.05870 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_18_col">
+        <pose>-0.00506 -0.07174 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_18_vis">
+        <pose>-0.00506 -0.07174 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_19_col">
+        <pose>-0.00545 -0.08478 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_19_vis">
+        <pose>-0.00545 -0.08478 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_20_col">
+        <pose>-0.00443 -0.09783 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_20_vis">
+        <pose>-0.00443 -0.09783 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_21_col">
+        <pose>-0.00319 -0.11087 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_21_vis">
+        <pose>-0.00319 -0.11087 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_22_col">
+        <pose>-0.00321 -0.12391 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_22_vis">
+        <pose>-0.00321 -0.12391 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_23_col">
+        <pose>-0.00446 -0.13696 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_23_vis">
+        <pose>-0.00446 -0.13696 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_upper_24_col">
+        <pose>-0.00546 -0.15000 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_upper_24_vis">
+        <pose>-0.00546 -0.15000 0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_01_col">
+        <pose>-0.00549 0.15000 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_01_vis">
+        <pose>-0.00549 0.15000 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_02_col">
+        <pose>-0.00461 0.13696 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_02_vis">
+        <pose>-0.00461 0.13696 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_03_col">
+        <pose>-0.00330 0.12391 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_03_vis">
+        <pose>-0.00330 0.12391 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_04_col">
+        <pose>-0.00312 0.11087 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_04_vis">
+        <pose>-0.00312 0.11087 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_05_col">
+        <pose>-0.00427 0.09783 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_05_vis">
+        <pose>-0.00427 0.09783 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_06_col">
+        <pose>-0.00540 0.08478 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_06_vis">
+        <pose>-0.00540 0.08478 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_07_col">
+        <pose>-0.00517 0.07174 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_07_vis">
+        <pose>-0.00517 0.07174 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_08_col">
+        <pose>-0.00385 0.05870 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_08_vis">
+        <pose>-0.00385 0.05870 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_09_col">
+        <pose>-0.00301 0.04565 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_09_vis">
+        <pose>-0.00301 0.04565 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_10_col">
+        <pose>-0.00363 0.03261 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_10_vis">
+        <pose>-0.00363 0.03261 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_11_col">
+        <pose>-0.00499 0.01957 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_11_vis">
+        <pose>-0.00499 0.01957 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_12_col">
+        <pose>-0.00547 0.00652 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_12_vis">
+        <pose>-0.00547 0.00652 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_13_col">
+        <pose>-0.00451 -0.00652 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_13_vis">
+        <pose>-0.00451 -0.00652 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_14_col">
+        <pose>-0.00324 -0.01957 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_14_vis">
+        <pose>-0.00324 -0.01957 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_15_col">
+        <pose>-0.00317 -0.03261 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_15_vis">
+        <pose>-0.00317 -0.03261 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_16_col">
+        <pose>-0.00438 -0.04565 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_16_vis">
+        <pose>-0.00438 -0.04565 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_17_col">
+        <pose>-0.00544 -0.05870 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_17_vis">
+        <pose>-0.00544 -0.05870 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_18_col">
+        <pose>-0.00509 -0.07174 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_18_vis">
+        <pose>-0.00509 -0.07174 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_19_col">
+        <pose>-0.00375 -0.08478 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_19_vis">
+        <pose>-0.00375 -0.08478 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_20_col">
+        <pose>-0.00300 -0.09783 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_20_vis">
+        <pose>-0.00300 -0.09783 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_21_col">
+        <pose>-0.00373 -0.11087 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_21_vis">
+        <pose>-0.00373 -0.11087 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_22_col">
+        <pose>-0.00507 -0.12391 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_22_vis">
+        <pose>-0.00507 -0.12391 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_23_col">
+        <pose>-0.00545 -0.13696 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_23_vis">
+        <pose>-0.00545 -0.13696 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>
+      <collision name="bead_lower_24_col">
+        <pose>-0.00441 -0.15000 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="bead_lower_24_vis">
+        <pose>-0.00441 -0.15000 -0.03200 0 0 0</pose>
+        <geometry><sphere><radius>0.0080</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
         </material>
       </visual>
     </link>
-
-    <!-- 용접 완료 시 철판 2 <-> 바닥 철판 T자 영구 합체 -->
-    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-      <parent_link>vertical_plate_link</parent_link>
-      <child_model>base_plate</child_model>
-      <child_link>base_plate_link</child_link>
-      <detach_topic>/plate/weld_detach</detach_topic>
-      <attach_topic>/plate/weld_attach</attach_topic>
-      <output_topic>/plate/weld_state</output_topic>
-      <suppress_child_warning>true</suppress_child_warning>
-    </plugin>
   </model>
 </sdf>

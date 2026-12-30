@@ -12,16 +12,16 @@
   <!-- 최상위 기준 좌표계 -->
   <link name="world"/>
 
-  <!-- 1. 공장 설비 + 용접장(사방 펜스, 작업대 1/2, 공구함) -->
+  <!-- 1. 공장 설비 + 용접장(사방 펜스, 작업대, 공급 책상, 공구함) -->
   <xacro:factory_props parent="world"/>
   <xacro:welding_world parent="world"/>
 
-  <!-- 2. 로봇 1 (용접 로봇) -->
-  <xacro:panda_body prefix="r1" parent="world" x="-0.05" y="0.0" yaw="0.0" pedestal_h="0.20"/>
+  <!-- 2. 로봇 1 (용접 로봇: 넉넉한 작업거리 확보 x=-0.10, 받침대 0.20m) -->
+  <xacro:panda_body prefix="r1" parent="world" x="-0.10" y="0.0" yaw="0.0" pedestal_h="0.20"/>
   <xacro:welding_torch parent="r1_fr3_link8"/>
 
-  <!-- 3. 로봇 2 (마그네틱 그리퍼 로봇) -->
-  <xacro:panda_body prefix="r2" parent="world" x="1.12" y="0.0" yaw="3.14159265" pedestal_h="0.10"/>
+  <!-- 3. 로봇 2 (마그네틱 그리퍼 로봇: 넉넉한 작업거리 x=1.20, 받침대 0.15m) -->
+  <xacro:panda_body prefix="r2" parent="world" x="1.20" y="0.0" yaw="3.14159265" pedestal_h="0.15"/>
   <xacro:magnetic_gripper parent="r2_fr3_link8" prefix="r2"/>
 
   <!-- 4. 두 로봇 14축 + 토치 스프링 1축 통합 ros2_control -->
@@ -41,16 +41,17 @@
     <xacro:panda_ctrl_joints prefix="r2"/>
   </ros2_control>
 
-  <!-- 5. Gazebo 제어 플러그인 + 로봇 2 자석 -->
+  <!-- 5. Gazebo 제어 플러그인 + F/T 센서 + 로봇 2 자석 -->
   <gazebo>
+    <self_collide>true</self_collide>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(find welding_project)/config/controllers.yaml</parameters>
     </plugin>
 
     <!-- Force/Torque 센서 활성화 플러그인 -->
     <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
-    
-    <!-- 로봇 2 손목 <-> 철판 2 자석 부착/해제 -->
+
+    <!-- 로봇 2 손목 <-> 철판 자석 부착/해제 -->
     <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
       <parent_link>r2_fr3_link7</parent_link>
       <child_model>vertical_plate</child_model>

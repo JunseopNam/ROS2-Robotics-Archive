@@ -25,13 +25,15 @@ welder_controller:
     spring_joint: "torch_spring_joint"
     ft_topic: "/torch/ft"
     target_force: 10.0
-    spring_k: 200.0
+    spring_k: 150.0
     spring_d: 4.0
-    force_ramp_rate: 20.0
-    force_ki: 2.0
+    force_ramp_rate: 25.0
+    force_kp: 0.35
+    force_ki: 2.5
     min_spring_effort: -5.0
-    max_spring_effort: 15.0
-    pub_divider: 5
+    max_spring_effort: 20.0
+    spring_contact_limit: 0.010
+    pub_divider: 2
 
 handler_controller:
   ros__parameters:

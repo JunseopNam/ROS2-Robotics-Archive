@@ -2,29 +2,27 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
-    DeclareLaunchArgument,
     IncludeLaunchDescription,
     OpaqueFunction,
     SetEnvironmentVariable,
     TimerAction,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
+import yaml
 
 
 def launch_setup(context, *args, **kwargs):
     pkg_share = get_package_share_directory('welding_project')
     franka_share = get_package_share_directory('franka_description')
     xacro_file = os.path.join(pkg_share, 'urdf', 'welding_robot.urdf.xacro')
-    base_plate_sdf = os.path.join(pkg_share, 'urdf', 'base_plate.sdf')
     vert_plate_sdf = os.path.join(pkg_share, 'urdf', 'vertical_plate.sdf')
 
-    shift_mm = float(LaunchConfiguration('shift_mm').perform(context))
-    base_seam_x = float(LaunchConfiguration('seam_x').perform(context))
-    seam_x = base_seam_x + shift_mm / 1000.0
-    seam_z = float(LaunchConfiguration('seam_z').perform(context))
+    with open(os.path.join(pkg_share, 'config', 'welding.yaml'), 'r', encoding='utf-8') as f:
+        cfg = yaml.safe_load(f)
+    px, py, pz = cfg['plate_spawn']
 
     gz_resource_path = (
         f"{os.path.dirname(pkg_share)}:"
@@ -49,7 +47,7 @@ def launch_setup(context, *args, **kwargs):
         launch_arguments={'gz_args': '-r empty.sdf'}.items(),
     )
 
-    # /clock + 자석/용접 DetachableJoint 토픽 브리지
+    # /clock + 자석 DetachableJoint + F/T 센서 토픽 브리지
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -57,8 +55,6 @@ def launch_setup(context, *args, **kwargs):
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/magnet/attach@std_msgs/msg/Empty]gz.msgs.Empty',
             '/magnet/detach@std_msgs/msg/Empty]gz.msgs.Empty',
-            '/plate/weld_attach@std_msgs/msg/Empty]gz.msgs.Empty',
-            '/plate/weld_detach@std_msgs/msg/Empty]gz.msgs.Empty',
             '/torch/ft@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench',
         ],
         output='screen',
@@ -111,45 +107,30 @@ def launch_setup(context, *args, **kwargs):
         )],
     )
 
-    # 로봇이 Idle 자세로 안정된 뒤 독립 철판 2장 스폰
-    spawn_base_plate = TimerAction(
-        period=5.5,
-        actions=[Node(
-            package='ros_gz_sim',
-            executable='create',
-            arguments=[
-                '-name', 'base_plate',
-                '-file', base_plate_sdf,
-                '-x', f'{seam_x:.6f}', '-y', '0.0', '-z', '0.505',
-            ],
-            output='screen',
-        )],
-    )
-
+    # 로봇이 Idle 자세로 안정된 뒤 2줄x24비드 철판 스폰 (공급 책상 위)
     spawn_vert_plate = TimerAction(
-        period=6.0,
+        period=5.5,
         actions=[Node(
             package='ros_gz_sim',
             executable='create',
             arguments=[
                 '-name', 'vertical_plate',
                 '-file', vert_plate_sdf,
-                '-x', '1.18', '-y', '0.58', '-z', '0.575', '-Y', '-1.5707963',
+                '-x', f'{px:.6f}',
+                '-y', f'{py:.6f}',
+                '-z', f'{pz:.6f}',
+                '-Y', '-1.5707963',
             ],
             output='screen',
         )],
     )
 
     weld_node = TimerAction(
-        period=6.5,
+        period=6.2,
         actions=[Node(
             package='welding_project',
             executable='welding_robot',
-            parameters=[{
-                'use_sim_time': True,
-                'seam_x': seam_x,
-                'seam_z': seam_z,
-            }],
+            parameters=[{'use_sim_time': True}],
             output='screen',
         )],
     )
@@ -163,7 +144,6 @@ def launch_setup(context, *args, **kwargs):
         jsb_spawner,
         welder_spawner,
         handler_spawner,
-        spawn_base_plate,
         spawn_vert_plate,
         weld_node,
     ]
@@ -171,8 +151,5 @@ def launch_setup(context, *args, **kwargs):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('seam_x', default_value='0.55'),
-        DeclareLaunchArgument('seam_z', default_value='0.51'),
-        DeclareLaunchArgument('shift_mm', default_value='0.0'),
         OpaqueFunction(function=launch_setup),
     ])

@@ -6,10 +6,10 @@
   <!-- 1. 로봇 팔 본체 매크로 -->
   <xacro:macro name="panda_body" params="prefix parent:='world' x:=0.0 y:=0.0 yaw:=0.0 pedestal_h:=0.10">
 
-    <!-- 받침대 -->
+    <!-- 받침대 (로봇 팔과 자체 충돌 방지를 위해 has_collision="false") -->
     <xacro:fixed_box name="${prefix}_pedestal" parent="${parent}"
       x="${x}" y="${y}" z="${pedestal_h / 2.0}" sx="0.26" sy="0.26" sz="${pedestal_h}"
-      rgba="0.22 0.24 0.27 1.0"/>
+      rgba="0.22 0.24 0.27 1.0" has_collision="false"/>
 
     <!-- 팔 마운트 -->
     <joint name="${prefix}_pedestal_to_mount" type="fixed">

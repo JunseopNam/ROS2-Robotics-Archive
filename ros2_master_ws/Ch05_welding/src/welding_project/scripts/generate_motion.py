@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""듀얼 FR3 URDF를 파싱해 로봇 1(용접) + 로봇 2(마그네틱 핸들링) 모션 YAML 자동 생성"""
+"""2줄 x 24개 울퉁불퉁 비드 철판 SDF 자동 생성 + 듀얼 FR3 2줄 순차 용접 모션 YAML 생성"""
 import math
 import os
 import subprocess
@@ -7,10 +7,71 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import yaml
 
-NOZZLE_ANGLE_DEG = 45.0
-APPROACH_DZ = 0.10
-NUM_WELD_POINTS = 31
+NOZZLE_ANGLE_DEG = 90.0  # 수평(+X) 진입: 스프링 축이 철판/비드에 직각으로 밀착
+NUM_TRAJ_POINTS = 49     # 비드 24개 구간을 부드럽게 통과하는 보간 포인트 수
 INIT_Q = np.array([0.0, -0.85, 0.0, -2.35, 0.0, 1.60, 0.785], dtype=float)
+
+
+def build_vertical_plate_sdf(seam_len=0.30, num_beads=24, bead_radius=0.0080, upper_dz=0.032, lower_dz=-0.032):
+    """앞면(-X)에 울퉁불퉁한 2줄 x 24개 겹침 구형 비드가 달린 vertical_plate.sdf 문자열 생성"""
+    y_positions = np.linspace(seam_len / 2.0, -seam_len / 2.0, num_beads)
+    beads_xml = []
+    for row_name, z_off, phase in [('upper', upper_dz, 0.0), ('lower', lower_dz, 1.7)]:
+        for i, y_pos in enumerate(y_positions):
+            # 비드마다 0.0 ~ 2.5 mm 높낮이 편차 부여 (울퉁불퉁한 실제 용접선 구현)
+            bump = 0.0025 * (0.5 + 0.5 * math.sin(i * 1.15 + phase))
+            x_pos = -0.0030 - bump
+            name = f'bead_{row_name}_{i + 1:02d}'
+            beads_xml.append(f"""
+      <collision name="{name}_col">
+        <pose>{x_pos:.5f} {y_pos:.5f} {z_off:.5f} 0 0 0</pose>
+        <geometry><sphere><radius>{bead_radius:.4f}</radius></sphere></geometry>
+        <surface>
+          <friction><ode><mu>0.02</mu><mu2>0.02</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd><min_depth>0.0005</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="{name}_vis">
+        <pose>{x_pos:.5f} {y_pos:.5f} {z_off:.5f} 0 0 0</pose>
+        <geometry><sphere><radius>{bead_radius:.4f}</radius></sphere></geometry>
+        <material>
+          <ambient>0.95 0.50 0.12 1.0</ambient>
+          <diffuse>0.95 0.50 0.12 1.0</diffuse>
+        </material>
+      </visual>""")
+
+    return f"""<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="vertical_plate">
+    <self_collide>true</self_collide>
+    <link name="vertical_plate_link">
+      <self_collide>true</self_collide>
+      <inertial>
+        <mass>1.0</mass>
+        <inertia>
+          <ixx>0.0110</ixx><iyy>0.0020</iyy><izz>0.0100</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="plate_col">
+        <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction>
+          <contact><ode><kp>3000.0</kp><kd>80.0</kd></ode></contact>
+        </surface>
+      </collision>
+      <visual name="plate_vis">
+        <geometry><box><size>0.01 0.36 0.15</size></box></geometry>
+        <material>
+          <ambient>0.55 0.58 0.62 1.0</ambient>
+          <diffuse>0.55 0.58 0.62 1.0</diffuse>
+        </material>
+      </visual>
+      {''.join(beads_xml)}
+    </link>
+  </model>
+</sdf>
+"""
 
 
 def rpy_to_rot(r, p, y):
@@ -136,23 +197,41 @@ def solve_ik(chain, rev_joints, p_target, R_target, q_init, q_null=None, max_ite
 def main():
     pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     xacro_path = os.path.join(pkg_dir, 'urdf', 'welding_robot.urdf.xacro')
+    vert_sdf_path = os.path.join(pkg_dir, 'urdf', 'vertical_plate.sdf')
     welding_cfg_path = os.path.join(pkg_dir, 'config', 'welding.yaml')
     motion_out_path = os.path.join(pkg_dir, 'config', 'welding_motion.yaml')
 
     with open(welding_cfg_path, 'r', encoding='utf-8') as f:
         cfg = yaml.safe_load(f)
 
-    cx, cy, cz = cfg['seam_center']
+    sx, sy, sz = [float(v) for v in cfg['plate_spawn']]
+    hx, hy, hz = [float(v) for v in cfg['plate_hold_center']]
     seam_len = float(cfg['seam_length'])
-    gap = float(cfg['gap'])
+    num_beads = int(cfg['num_beads'])
+    bead_radius = float(cfg['bead_radius'])
+    upper_dz = float(cfg['upper_dz'])
+    lower_dz = float(cfg['lower_dz'])
+    weld_x_nom = float(cfg['weld_x_nom'])
+    approach_dx = float(cfg['approach_dx'])
+    weld_sec = float(cfg['weld_sec_per_line'])
+
+    # 1. 2줄 x 24비드 철판 SDF 먼저 갱신
+    sdf_text = build_vertical_plate_sdf(
+        seam_len=seam_len,
+        num_beads=num_beads,
+        bead_radius=bead_radius,
+        upper_dz=upper_dz,
+        lower_dz=lower_dz,
+    )
+    with open(vert_sdf_path, 'w', encoding='utf-8') as f:
+        f.write(sdf_text)
+    print(f"2줄 x {num_beads}비드 철판 SDF 생성 완료: {vert_sdf_path}")
 
     urdf_xml = subprocess.check_output(['xacro', xacro_path], text=True)
     root = ET.fromstring(urdf_xml)
 
-    # ================= 1. 로봇 1 (용접) IK =================
+    # ================= 2. 로봇 1 (2줄 순차 용접) IK =================
     r1_chain, r1_rev = load_chain(root, 'world', 'tool_tip')
-    tx = cx - gap * math.cos(math.radians(45.0))
-    tz = cz + gap * math.sin(math.radians(45.0))
     ang = math.radians(NOZZLE_ANGLE_DEG)
     R_weld = np.array([
         [math.cos(ang),  0.0,  math.sin(ang)],
@@ -160,25 +239,60 @@ def main():
         [math.sin(ang),  0.0, -math.cos(ang)],
     ])
 
-    y_start = cy + seam_len / 2.0
-    y_end = cy - seam_len / 2.0
-    r1_above_start, r1_max_err = solve_ik(r1_chain, r1_rev, np.array([tx, y_start, tz + APPROACH_DZ]), R_weld, INIT_Q)
+    fmt = lambda arr: [round(float(v), 5) for v in arr]
+    r1_max_err = 0.0
+    welder_lines = []
 
-    weld_qs = []
-    q_prev = r1_above_start
-    for y in np.linspace(y_start, y_end, NUM_WELD_POINTS):
-        q_pt, err = solve_ik(r1_chain, r1_rev, np.array([tx, float(y), tz]), R_weld, q_prev, INIT_Q)
-        weld_qs.append(q_pt)
+    # 윗줄(+Y -> -Y), 아랫줄(-Y -> +Y) 지그재그 순차 용접
+    line_specs = [
+        ('윗줄', hz + upper_dz, hy + seam_len / 2.0, hy - seam_len / 2.0),
+        ('아랫줄', hz + lower_dz, hy - seam_len / 2.0, hy + seam_len / 2.0),
+    ]
+
+    x_pre = weld_x_nom - approach_dx
+    q_seed_line = INIT_Q.copy()
+
+    for idx_line, (label, z_line, y_start, y_end) in enumerate(line_specs, start=1):
+        q_pre, err = solve_ik(r1_chain, r1_rev, np.array([x_pre, y_start, z_line]), R_weld, q_seed_line, INIT_Q)
         r1_max_err = max(r1_max_err, err)
-        q_prev = q_pt
 
-    r1_above_end, err = solve_ik(r1_chain, r1_rev, np.array([tx, y_end, tz + APPROACH_DZ]), R_weld, weld_qs[-1], INIT_Q)
-    r1_max_err = max(r1_max_err, err)
+        q_touch, err = solve_ik(r1_chain, r1_rev, np.array([weld_x_nom, y_start, z_line]), R_weld, q_pre, INIT_Q)
+        r1_max_err = max(r1_max_err, err)
 
-    # ================= 2. 로봇 2 (마그네틱 핸들링) IK =================
+        weld_qs = []
+        q_prev = q_touch
+        for y in np.linspace(y_start, y_end, NUM_TRAJ_POINTS):
+            q_pt, err = solve_ik(r1_chain, r1_rev, np.array([weld_x_nom, float(y), z_line]), R_weld, q_prev, INIT_Q)
+            weld_qs.append(q_pt)
+            r1_max_err = max(r1_max_err, err)
+            q_prev = q_pt
+
+        q_ret, err = solve_ik(r1_chain, r1_rev, np.array([x_pre, y_end, z_line]), R_weld, weld_qs[-1], INIT_Q)
+        r1_max_err = max(r1_max_err, err)
+        q_seed_line = q_ret
+
+        welder_lines.append({
+            'name': f'{label} 용접선 ({idx_line}/2)',
+            'label': label,
+            'z_line': round(z_line, 4),
+            'num_beads': num_beads,
+            'before': [
+                {'step': f'[로봇1] {label} 용접선 시작점 앞(공중) 대기', 'sec': 2.2 if idx_line == 1 else 1.5, 'path': fmt(q_pre), 'action': 'tare'},
+                {'step': f'[로봇1] {label} 용접선 첫 비드에 토치 밀착', 'sec': 1.5, 'path': fmt(q_touch)},
+            ],
+            'weld': {
+                'step': f'[로봇1] {label} 용접선({num_beads}개 비드) 10N 유지 용접 진행',
+                'sec': weld_sec,
+                'points': [fmt(q) for q in weld_qs],
+            },
+            'after': [
+                {'step': f'[로봇1] {label} 용접선 완료 후 토치 후퇴', 'sec': 1.2, 'path': fmt(q_ret)},
+            ],
+        })
+
+    # ================= 3. 로봇 2 (마그네틱 핸들링) IK =================
     r2_chain, r2_rev = load_chain(root, 'world', 'r2_magnet_tip')
 
-    # 자석 +Z가 작업대(-X)를 향하는 자세 / 책상 2(+Y)를 향하는 자세 / 중간 45도 자세
     R_place = np.array([
         [0.0, 0.0, -1.0],
         [0.0, 1.0,  0.0],
@@ -187,67 +301,61 @@ def main():
     R_pick = rpy_to_rot(0.0, 0.0, -math.pi / 2.0) @ R_place
     R_mid = rpy_to_rot(0.0, 0.0, -math.pi / 4.0) @ R_place
 
-    seed_pick = np.array([-1.57, -0.2, 0.0, -1.8, 0.0, 1.6, 0.785])
-    seed_mid = np.array([-0.785, -0.2, 0.0, -1.8, 0.0, 1.6, 0.785])
-    seed_place = np.array([0.0, -0.2, 0.0, -1.8, 0.0, 1.6, 0.785])
+    seed_pick = np.array([-1.57, -0.2, 0.0, -1.8, 0.0, 3.6, 0.0])
+    seed_mid = np.array([-0.785, -0.2, 0.0, -1.8, 0.0, 3.6, 0.0])
+    seed_place = np.array([0.0, -0.2, 0.0, -1.8, 0.0, 3.6, 0.0])
 
-    # 철판 2 집기 (책상 2: x=1.18, y=0.58, 앞면 y=0.575 -> 2 mm 앞 y=0.573)
-    q_app_pick, e1 = solve_ik(r2_chain, r2_rev, np.array([1.18, 0.44, 0.615]), R_pick, seed_pick)
-    q_pick, e2 = solve_ik(r2_chain, r2_rev, np.array([1.18, 0.573, 0.615]), R_pick, q_app_pick, seed_pick)
-    q_lift_pick, e3 = solve_ik(r2_chain, r2_rev, np.array([1.18, 0.573, 0.780]), R_pick, q_pick, seed_pick)
+    # 철판 뒷면(y = sy - 0.005) 앞 0.5 mm에 정밀 밀착 -> 부착 후 hold 시 철판 중심 hx=0.570 정렬
+    y_pick = sy - 0.0055
+    x_hold_tip = hx + 0.0055
+    z_lift = 0.820
 
-    # 책상 2 -> 메인 작업대 이동 (중간 45도 경유)
-    p_mid = np.array([1.12 - 0.56 * math.cos(math.pi / 4.0), 0.56 * math.sin(math.pi / 4.0), 0.780])
+    q_app_pick, e1 = solve_ik(r2_chain, r2_rev, np.array([sx, sy - 0.140, sz]), R_pick, seed_pick)
+    q_pre_pick, e1b = solve_ik(r2_chain, r2_rev, np.array([sx, sy - 0.035, sz]), R_pick, q_app_pick, seed_pick)
+    q_pick, e2 = solve_ik(r2_chain, r2_rev, np.array([sx, y_pick, sz]), R_pick, q_pre_pick, seed_pick)
+    q_lift_pick, e3 = solve_ik(r2_chain, r2_rev, np.array([sx, y_pick, z_lift]), R_pick, q_pick, seed_pick)
+
+    p_mid = np.array([sx - sy * math.cos(math.pi / 4.0), sy * math.sin(math.pi / 4.0), z_lift])
     q_mid, e4 = solve_ik(r2_chain, r2_rev, p_mid, R_mid, seed_mid)
-    q_above_place, e5 = solve_ik(r2_chain, r2_rev, np.array([0.562, 0.0, 0.780]), R_place, seed_place)
-    # 메인 작업대 중앙에 T자로 내려 고정 (철판 2 중심 x=0.555, z=0.585 -> 바닥판 z=0.51 딱 맞춤)
-    q_hold, e6 = solve_ik(r2_chain, r2_rev, np.array([0.562, 0.0, 0.625]), R_place, q_above_place, seed_place)
+    q_above_hold, e5 = solve_ik(r2_chain, r2_rev, np.array([x_hold_tip, hy, z_lift]), R_place, seed_place)
+    q_hold, e6 = solve_ik(r2_chain, r2_rev, np.array([x_hold_tip, hy, hz]), R_place, q_above_hold, seed_place)
 
-    # 용접 후 T자 완성품 반납 (바닥판 두께 1 cm 고려해 z=0.640에 내려놓기)
-    q_return_place, e7 = solve_ik(r2_chain, r2_rev, np.array([1.18, 0.573, 0.640]), R_pick, q_lift_pick, seed_pick)
-    q_retreat, e8 = solve_ik(r2_chain, r2_rev, np.array([1.18, 0.42, 0.640]), R_pick, q_return_place, seed_pick)
+    # 용접 완료 후 원래 자리(공급 책상)로 반납 (1 mm 여유 두고 부드럽게 해제)
+    q_return_place, e7 = solve_ik(r2_chain, r2_rev, np.array([sx, y_pick, sz + 0.001]), R_pick, q_lift_pick, seed_pick)
+    q_retreat, e8 = solve_ik(r2_chain, r2_rev, np.array([sx, sy - 0.140, sz + 0.001]), R_pick, q_return_place, seed_pick)
 
-    r2_max_err = max(e1, e2, e3, e4, e5, e6, e7, e8)
+    r2_max_err = max(e1, e1b, e2, e3, e4, e5, e6, e7, e8)
 
-    fmt = lambda arr: [round(float(v), 5) for v in arr]
     motion = {
         'handler_pick_and_hold': [
-            {'step': '[로봇2] 철판 2 앞으로 접근', 'sec': 2.5, 'path': fmt(q_app_pick)},
-            {'step': '[로봇2] 철판 2 뒷면에 자석 밀착', 'sec': 1.5, 'path': fmt(q_pick), 'action': 'magnet_attach'},
-            {'step': '[로봇2] 철판 2 들어 올림', 'sec': 1.5, 'path': fmt(q_lift_pick)},
+            {'step': '[로봇2] 공급 책상 철판 앞으로 접근', 'sec': 2.5, 'path': fmt(q_app_pick)},
+            {'step': '[로봇2] 철판 뒷면 정중앙 정렬', 'sec': 1.2, 'path': fmt(q_pre_pick)},
+            {'step': '[로봇2] 철판 뒷면 정중앙 자석 밀착', 'sec': 1.2, 'path': fmt(q_pick), 'action': 'magnet_attach'},
+            {'step': '[로봇2] 철판 수직 들어 올림', 'sec': 1.5, 'path': fmt(q_lift_pick)},
             {'step': '[로봇2] 작업대 방향으로 선회', 'sec': 2.0, 'path': fmt(q_mid)},
-            {'step': '[로봇2] 바닥 철판 중앙 위로 이동', 'sec': 2.0, 'path': fmt(q_above_place)},
-            {'step': '[로봇2] T자 모양으로 내려 고정', 'sec': 2.0, 'path': fmt(q_hold)},
+            {'step': '[로봇2] 용접 작업공간 위로 이동', 'sec': 2.0, 'path': fmt(q_above_hold)},
+            {'step': '[로봇2] 용접 위치(공중 z=0.70m)에 철판 고정 유지', 'sec': 1.5, 'path': fmt(q_hold)},
         ],
-        'welder_before': [
-            {'step': '[로봇1] 용접선 시작점 위로 감', 'sec': 2.5, 'path': fmt(r1_above_start)},
-            {'step': '[로봇1] 토치를 내림', 'sec': 1.5, 'path': fmt(weld_qs[0])},
+        'welder_lines': welder_lines,
+        'welder_finish': [
+            {'step': '[로봇1] 모든 용접 완료 -> Idle 자세 복귀', 'sec': 2.5, 'path': fmt(INIT_Q)},
         ],
-        'welder_weld': {
-            'step': '[로봇1] 용접선을 따라감',
-            'sec': 15.0,
-            'points': [fmt(q) for q in weld_qs],
-        },
-        'welder_after': [
-            {'step': '[로봇1] 토치를 올림', 'sec': 1.5, 'path': fmt(r1_above_end)},
-            {'step': '[로봇1] Idle 자세로 돌아감', 'sec': 2.5, 'path': fmt(INIT_Q)},
-        ],
-        'handler_verify_and_return': [
-            {'step': '[로봇2] T자 완성품 들어 올려 결합 확인', 'sec': 2.0, 'path': fmt(q_above_place), 'hold_sec': 1.5},
-            {'step': '[로봇2] 책상 2 방향으로 선회', 'sec': 2.0, 'path': fmt(q_mid)},
-            {'step': '[로봇2] 책상 2 위로 이동', 'sec': 2.0, 'path': fmt(q_lift_pick)},
-            {'step': '[로봇2] 책상 2에 T자 완성품 내려놓기', 'sec': 2.0, 'path': fmt(q_return_place), 'action': 'magnet_detach'},
-            {'step': '[로봇2] 그리퍼 후퇴', 'sec': 1.5, 'path': fmt(q_retreat)},
-            {'step': '[로봇2] Idle 자세로 돌아감', 'sec': 2.5, 'path': fmt(INIT_Q)},
+        'handler_return': [
+            {'step': '[로봇2] 용접 완료 철판 들어 올림', 'sec': 1.5, 'path': fmt(q_above_hold)},
+            {'step': '[로봇2] 공급 책상 방향으로 선회', 'sec': 2.0, 'path': fmt(q_mid)},
+            {'step': '[로봇2] 공급 책상 위로 이동', 'sec': 2.0, 'path': fmt(q_lift_pick)},
+            {'step': '[로봇2] 원래 자리에 철판 내려놓기', 'sec': 1.8, 'path': fmt(q_return_place), 'action': 'magnet_detach'},
+            {'step': '[로봇2] 마그네틱 그리퍼 후퇴', 'sec': 1.5, 'path': fmt(q_retreat)},
+            {'step': '[로봇2] Idle 자세 복귀', 'sec': 2.5, 'path': fmt(INIT_Q)},
         ],
     }
 
     with open(motion_out_path, 'w', encoding='utf-8') as f:
         yaml.dump(motion, f, allow_unicode=True, sort_keys=False, default_flow_style=None)
 
-    print(f"저장 완료: {motion_out_path}")
-    print(f"로봇 1 (용접) IK 최대 위치 오차: {r1_max_err:.4f} mm")
-    print(f"로봇 2 (자석) IK 최대 위치 오차: {r2_max_err:.4f} mm")
+    print(f"모션 YAML 저장 완료: {motion_out_path}")
+    print(f"로봇 1 (용접 2줄) IK 최대 위치 오차: {r1_max_err:.4f} mm")
+    print(f"로봇 2 (마그네틱) IK 최대 위치 오차: {r2_max_err:.4f} mm")
 
 
 if __name__ == '__main__':

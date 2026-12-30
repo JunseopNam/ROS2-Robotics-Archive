@@ -4,17 +4,17 @@
   <xacro:macro name="factory_props" params="parent:='world'">
     <!-- 공장 벽 -->
     <xacro:fixed_box name="wall_front" parent="${parent}"
-      x="2.0" y="0.0" z="1.5" sx="0.12" sy="5.0" sz="3.0" rgba="${wall}"/>
+      x="2.1" y="0.0" z="1.5" sx="0.12" sy="5.0" sz="3.0" rgba="${wall}"/>
     <xacro:fixed_box name="wall_left" parent="${parent}"
       x="0.0" y="2.5" z="1.5" sx="5.0" sy="0.12" sz="3.0" rgba="${wall}"/>
 
     <!-- 용접기 -->
     <xacro:fixed_box name="welder_machine" parent="${parent}"
-      x="0.30" y="1.45" z="0.40" sx="0.50" sy="0.45" sz="0.80" rgba="${welder}"/>
+      x="0.30" y="1.50" z="0.40" sx="0.50" sy="0.45" sz="0.80" rgba="${welder}"/>
 
     <!-- 가스통 -->
     <xacro:fixed_cylinder name="gas_cylinder" parent="${parent}"
-      x="-0.25" y="1.45" z="0.70" radius="0.12" length="1.40" rgba="${gas}"/>
+      x="-0.25" y="1.50" z="0.70" radius="0.12" length="1.40" rgba="${gas}"/>
 
     <!-- 연기 흡입 후드와 배기관 -->
     <xacro:fixed_box name="fume_hood" parent="${parent}"
@@ -24,7 +24,7 @@
 
     <!-- 소화기 -->
     <xacro:fixed_cylinder name="fire_extinguisher" parent="${parent}"
-      x="1.75" y="-1.60" z="0.30" radius="0.09" length="0.60" rgba="${red}"/>
+      x="1.85" y="-1.60" z="0.30" radius="0.09" length="0.60" rgba="${red}"/>
   </xacro:macro>
 
 </robot>
