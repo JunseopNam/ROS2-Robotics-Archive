@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""2줄 x 24개 울퉁불퉁 비드 철판 SDF 자동 생성 + 듀얼 FR3 2줄 순차 용접 모션 YAML 생성"""
+"""2줄 x 24비드 철판 SDF 생성 + 분리된 듀얼 FR3(welder_robot / handler_robot) 모션 YAML 생성"""
 import math
 import os
 import subprocess
@@ -7,18 +7,16 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import yaml
 
-NOZZLE_ANGLE_DEG = 90.0  # 수평(+X) 진입: 스프링 축이 철판/비드에 직각으로 밀착
-NUM_TRAJ_POINTS = 49     # 비드 24개 구간을 부드럽게 통과하는 보간 포인트 수
+NOZZLE_ANGLE_DEG = 90.0
+NUM_TRAJ_POINTS = 49
 INIT_Q = np.array([0.0, -0.85, 0.0, -2.35, 0.0, 1.60, 0.785], dtype=float)
 
 
 def build_vertical_plate_sdf(seam_len=0.30, num_beads=24, bead_radius=0.0080, upper_dz=0.032, lower_dz=-0.032):
-    """앞면(-X)에 울퉁불퉁한 2줄 x 24개 겹침 구형 비드가 달린 vertical_plate.sdf 문자열 생성"""
     y_positions = np.linspace(seam_len / 2.0, -seam_len / 2.0, num_beads)
     beads_xml = []
     for row_name, z_off, phase in [('upper', upper_dz, 0.0), ('lower', lower_dz, 1.7)]:
         for i, y_pos in enumerate(y_positions):
-            # 비드마다 0.0 ~ 2.5 mm 높낮이 편차 부여 (울퉁불퉁한 실제 용접선 구현)
             bump = 0.0025 * (0.5 + 0.5 * math.sin(i * 1.15 + phase))
             x_pos = -0.0030 - bump
             name = f'bead_{row_name}_{i + 1:02d}'
@@ -43,9 +41,7 @@ def build_vertical_plate_sdf(seam_len=0.30, num_beads=24, bead_radius=0.0080, up
     return f"""<?xml version="1.0"?>
 <sdf version="1.8">
   <model name="vertical_plate">
-    <self_collide>true</self_collide>
     <link name="vertical_plate_link">
-      <self_collide>true</self_collide>
       <inertial>
         <mass>1.0</mass>
         <inertia>
@@ -196,7 +192,8 @@ def solve_ik(chain, rev_joints, p_target, R_target, q_init, q_null=None, max_ite
 
 def main():
     pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    xacro_path = os.path.join(pkg_dir, 'urdf', 'welding_robot.urdf.xacro')
+    r1_xacro = os.path.join(pkg_dir, 'urdf', 'welder_robot.urdf.xacro')
+    r2_xacro = os.path.join(pkg_dir, 'urdf', 'handler_robot.urdf.xacro')
     vert_sdf_path = os.path.join(pkg_dir, 'urdf', 'vertical_plate.sdf')
     welding_cfg_path = os.path.join(pkg_dir, 'config', 'welding.yaml')
     motion_out_path = os.path.join(pkg_dir, 'config', 'welding_motion.yaml')
@@ -215,7 +212,6 @@ def main():
     approach_dx = float(cfg['approach_dx'])
     weld_sec = float(cfg['weld_sec_per_line'])
 
-    # 1. 2줄 x 24비드 철판 SDF 먼저 갱신
     sdf_text = build_vertical_plate_sdf(
         seam_len=seam_len,
         num_beads=num_beads,
@@ -227,11 +223,11 @@ def main():
         f.write(sdf_text)
     print(f"2줄 x {num_beads}비드 철판 SDF 생성 완료: {vert_sdf_path}")
 
-    urdf_xml = subprocess.check_output(['xacro', xacro_path], text=True)
-    root = ET.fromstring(urdf_xml)
+    r1_root = ET.fromstring(subprocess.check_output(['xacro', r1_xacro], text=True))
+    r2_root = ET.fromstring(subprocess.check_output(['xacro', r2_xacro], text=True))
 
-    # ================= 2. 로봇 1 (2줄 순차 용접) IK =================
-    r1_chain, r1_rev = load_chain(root, 'world', 'tool_tip')
+    # ================= 1. 로봇 1 (2줄 순차 용접) IK =================
+    r1_chain, r1_rev = load_chain(r1_root, 'world', 'tool_tip')
     ang = math.radians(NOZZLE_ANGLE_DEG)
     R_weld = np.array([
         [math.cos(ang),  0.0,  math.sin(ang)],
@@ -243,7 +239,6 @@ def main():
     r1_max_err = 0.0
     welder_lines = []
 
-    # 윗줄(+Y -> -Y), 아랫줄(-Y -> +Y) 지그재그 순차 용접
     line_specs = [
         ('윗줄', hz + upper_dz, hy + seam_len / 2.0, hy - seam_len / 2.0),
         ('아랫줄', hz + lower_dz, hy - seam_len / 2.0, hy + seam_len / 2.0),
@@ -290,9 +285,8 @@ def main():
             ],
         })
 
-    # ================= 3. 로봇 2 (마그네틱 핸들링) IK =================
-    r2_chain, r2_rev = load_chain(root, 'world', 'r2_magnet_tip')
-
+    # ================= 2. 로봇 2 (마그네틱 핸들링) IK =================
+    r2_chain, r2_rev = load_chain(r2_root, 'world', 'r2_magnet_tip')
     R_place = np.array([
         [0.0, 0.0, -1.0],
         [0.0, 1.0,  0.0],
@@ -305,7 +299,6 @@ def main():
     seed_mid = np.array([-0.785, -0.2, 0.0, -1.8, 0.0, 3.6, 0.0])
     seed_place = np.array([0.0, -0.2, 0.0, -1.8, 0.0, 3.6, 0.0])
 
-    # 철판 뒷면(y = sy - 0.005) 앞 0.5 mm에 정밀 밀착 -> 부착 후 hold 시 철판 중심 hx=0.570 정렬
     y_pick = sy - 0.0055
     x_hold_tip = hx + 0.0055
     z_lift = 0.820
@@ -320,7 +313,6 @@ def main():
     q_above_hold, e5 = solve_ik(r2_chain, r2_rev, np.array([x_hold_tip, hy, z_lift]), R_place, seed_place)
     q_hold, e6 = solve_ik(r2_chain, r2_rev, np.array([x_hold_tip, hy, hz]), R_place, q_above_hold, seed_place)
 
-    # 용접 완료 후 원래 자리(공급 책상)로 반납 (1 mm 여유 두고 부드럽게 해제)
     q_return_place, e7 = solve_ik(r2_chain, r2_rev, np.array([sx, y_pick, sz + 0.001]), R_pick, q_lift_pick, seed_pick)
     q_retreat, e8 = solve_ik(r2_chain, r2_rev, np.array([sx, sy - 0.140, sz + 0.001]), R_pick, q_return_place, seed_pick)
 

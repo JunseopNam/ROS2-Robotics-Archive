@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="handler_robot">
+
+  <xacro:include filename="$(find welding_project)/urdf/shapes.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/factory.urdf.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/welding_world.urdf.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/panda_body.xacro"/>
+  <xacro:include filename="$(find welding_project)/urdf/magnetic_gripper.xacro"/>
+
+  <link name="world"/>
+
+  <!-- 공장 설비 + 용접장 -->
+  <xacro:factory_props parent="world"/>
+  <xacro:welding_world parent="world"/>
+
+  <!-- 로봇 2 (마그네틱 그리퍼 로봇) -->
+  <xacro:panda_body prefix="r2" parent="world" x="1.20" y="0.0" yaw="3.14159265" pedestal_h="0.15"/>
+  <xacro:magnetic_gripper parent="r2_fr3_link8" prefix="r2"/>
+
+  <!-- 로봇 2 (7축) 전용 ros2_control -->
+  <ros2_control name="HandlerSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:panda_ctrl_joints prefix="r2"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <ros>
+        <namespace>/r2</namespace>
+      </ros>
+      <parameters>$(find welding_project)/config/controllers_r2.yaml</parameters>
+    </plugin>
+
+    <!-- 로봇 2 손목 <-> 철판 자석 부착/해제 -->
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>r2_fr3_link7</parent_link>
+      <child_model>vertical_plate</child_model>
+      <child_link>vertical_plate_link</child_link>
+      <detach_topic>/magnet/detach</detach_topic>
+      <attach_topic>/magnet/attach</attach_topic>
+      <output_topic>/magnet/state</output_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+</robot>

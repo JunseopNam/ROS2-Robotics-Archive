@@ -4,7 +4,6 @@
   <xacro:macro name="magnetic_gripper" params="parent prefix:='r2'">
 
     <link name="${prefix}_magnet_body">
-      <!-- 외형 메쉬: 마운트 면(z=0) ~ 흡착면(z=0.0914) -->
       <visual>
         <origin xyz="0 0 0.0762" rpy="-1.5708 0 0"/>
         <geometry>
@@ -12,7 +11,11 @@
         </geometry>
         <material name="mag_gray"><color rgba="0.35 0.37 0.40 1.0"/></material>
       </visual>
-      <!-- DetachableJoint 부착 시 self_collide 반발 방지를 위해 collision 제거 -->
+      <!-- 흡착면보다 3mm 안쪽 실린더 (접근 시 철판 밀림 방지) -->
+      <collision>
+        <origin xyz="0 0 0.0442" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.0355" length="0.0884"/></geometry>
+      </collision>
       <inertial>
         <origin xyz="0 0 0.0457" rpy="0 0 0"/>
         <mass value="0.35"/>
@@ -26,7 +29,6 @@
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
 
-    <!-- 자석 흡착 중심점 (TCP: z=0.0914) -->
     <link name="${prefix}_magnet_tip"/>
     <joint name="${prefix}_magnet_tip_joint" type="fixed">
       <parent link="${prefix}_magnet_body"/>

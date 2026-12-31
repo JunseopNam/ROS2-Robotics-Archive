@@ -1,0 +1,23 @@
+/r2/controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    handler_controller:
+      type: welding_ctrl/ForceLimitController
+
+/r2/handler_controller:
+  ros__parameters:
+    joints:
+      - r2_fr3_joint1
+      - r2_fr3_joint2
+      - r2_fr3_joint3
+      - r2_fr3_joint4
+      - r2_fr3_joint5
+      - r2_fr3_joint6
+      - r2_fr3_joint7
+    initial_positions: [0.0, -0.85, 0.0, -2.35, 0.0, 1.6, 0.785]
+    spring_joint: ""
+    ft_topic: ""

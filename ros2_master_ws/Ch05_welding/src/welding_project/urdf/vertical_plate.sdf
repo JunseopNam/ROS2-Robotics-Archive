@@ -1,9 +1,7 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
   <model name="vertical_plate">
-    <self_collide>true</self_collide>
     <link name="vertical_plate_link">
-      <self_collide>true</self_collide>
       <inertial>
         <mass>1.0</mass>
         <inertia>

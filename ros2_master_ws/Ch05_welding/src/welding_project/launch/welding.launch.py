@@ -17,7 +17,8 @@ import yaml
 def launch_setup(context, *args, **kwargs):
     pkg_share = get_package_share_directory('welding_project')
     franka_share = get_package_share_directory('franka_description')
-    xacro_file = os.path.join(pkg_share, 'urdf', 'welding_robot.urdf.xacro')
+    r1_xacro = os.path.join(pkg_share, 'urdf', 'welder_robot.urdf.xacro')
+    r2_xacro = os.path.join(pkg_share, 'urdf', 'handler_robot.urdf.xacro')
     vert_plate_sdf = os.path.join(pkg_share, 'urdf', 'vertical_plate.sdf')
 
     with open(os.path.join(pkg_share, 'config', 'welding.yaml'), 'r', encoding='utf-8') as f:
@@ -34,7 +35,8 @@ def launch_setup(context, *args, **kwargs):
         value=gz_resource_path,
     )
 
-    robot_desc = Command(['xacro ', xacro_file])
+    r1_desc = Command(['xacro ', r1_xacro])
+    r2_desc = Command(['xacro ', r2_xacro])
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -47,7 +49,6 @@ def launch_setup(context, *args, **kwargs):
         launch_arguments={'gz_args': '-r empty.sdf'}.items(),
     )
 
-    # /clock + 자석 DetachableJoint + F/T 센서 토픽 브리지
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -60,54 +61,87 @@ def launch_setup(context, *args, **kwargs):
         output='screen',
     )
 
-    rsp = Node(
+    # 로봇 1 (용접 로봇) 상태 퍼블리셔 및 별개 모델 스폰
+    rsp_r1 = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
+        namespace='r1',
         parameters=[{
-            'robot_description': ParameterValue(robot_desc, value_type=str),
+            'robot_description': ParameterValue(r1_desc, value_type=str),
             'use_sim_time': True,
         }],
         output='screen',
     )
 
-    spawn_cell = Node(
+    spawn_r1 = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-name', 'welding_cell', '-topic', 'robot_description'],
+        arguments=['-name', 'welder_robot', '-topic', '/r1/robot_description'],
         output='screen',
     )
 
-    jsb_spawner = TimerAction(
+    # 로봇 2 (마그네틱 그리퍼 + 작업장) 상태 퍼블리셔 및 별개 모델 스폰
+    rsp_r2 = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        namespace='r2',
+        parameters=[{
+            'robot_description': ParameterValue(r2_desc, value_type=str),
+            'use_sim_time': True,
+        }],
+        output='screen',
+    )
+
+    spawn_r2 = Node(
+        package='ros_gz_sim',
+        executable='create',
+        arguments=['-name', 'handler_robot', '-topic', '/r2/robot_description'],
+        output='screen',
+    )
+
+    # 로봇 1 컨트롤러 스폰 (/r1/controller_manager)
+    r1_jsb = TimerAction(
         period=3.0,
         actions=[Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['joint_state_broadcaster'],
+            arguments=['joint_state_broadcaster', '-c', '/r1/controller_manager'],
             output='screen',
         )],
     )
 
-    welder_spawner = TimerAction(
+    r1_ctrl = TimerAction(
         period=4.0,
         actions=[Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['welder_controller'],
+            arguments=['welder_controller', '-c', '/r1/controller_manager'],
             output='screen',
         )],
     )
 
-    handler_spawner = TimerAction(
+    # 로봇 2 컨트롤러 스폰 (/r2/controller_manager)
+    r2_jsb = TimerAction(
+        period=3.5,
+        actions=[Node(
+            package='controller_manager',
+            executable='spawner',
+            arguments=['joint_state_broadcaster', '-c', '/r2/controller_manager'],
+            output='screen',
+        )],
+    )
+
+    r2_ctrl = TimerAction(
         period=4.5,
         actions=[Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['handler_controller'],
+            arguments=['handler_controller', '-c', '/r2/controller_manager'],
             output='screen',
         )],
     )
 
-    # 로봇이 Idle 자세로 안정된 뒤 2줄x24비드 철판 스폰 (공급 책상 위)
+    # 독립 철판 스폰 (공급 책상 위)
     spawn_vert_plate = TimerAction(
         period=5.5,
         actions=[Node(
@@ -126,7 +160,7 @@ def launch_setup(context, *args, **kwargs):
     )
 
     weld_node = TimerAction(
-        period=6.2,
+        period=6.5,
         actions=[Node(
             package='welding_project',
             executable='welding_robot',
@@ -139,11 +173,14 @@ def launch_setup(context, *args, **kwargs):
         set_gz_path,
         gz_sim,
         bridge,
-        rsp,
-        spawn_cell,
-        jsb_spawner,
-        welder_spawner,
-        handler_spawner,
+        rsp_r1,
+        rsp_r2,
+        spawn_r1,
+        spawn_r2,
+        r1_jsb,
+        r2_jsb,
+        r1_ctrl,
+        r2_ctrl,
         spawn_vert_plate,
         weld_node,
     ]

@@ -15,7 +15,6 @@
           <color rgba="0.22 0.24 0.27 1.0"/>
         </material>
       </visual>
-      <!-- tool_tip만 비드에 닿도록 뒤쪽으로 5cm+ 여유 확보 -->
       <collision>
         <origin xyz="0.025 0.0 0.045" rpy="0 0.45 0"/>
         <geometry>
@@ -35,7 +34,7 @@
       <origin xyz="0 0 0" rpy="0 0 -0.7854"/>
     </joint>
 
-    <!-- 2. 와이어 끝점 (150g 컴플라이언스 팁) -->
+    <!-- 2. 와이어 끝점 -->
     <link name="tool_tip">
       <visual>
         <geometry><sphere radius="0.004"/></geometry>
@@ -50,24 +49,23 @@
       </inertial>
     </link>
 
-    <!-- 토치 축(Z) 방향 스프링 컴플라이언스 조인트 (요철 흡수용 37mm 스트로크) -->
+    <!-- 토치 축(Z) 방향 스프링 컴플라이언스 조인트 (여유 60mm 스트로크) -->
     <joint name="torch_spring_joint" type="prismatic">
       <parent link="torch_body"/>
       <child link="tool_tip"/>
       <origin xyz="0.1002 0.0000 0.1764" rpy="0 1.0604 0"/>
       <axis xyz="0 0 1"/>
-      <limit lower="-0.025" upper="0.012" effort="50.0" velocity="1.0"/>
+      <limit lower="-0.035" upper="0.025" effort="50.0" velocity="1.0"/>
       <dynamics damping="6.0" friction="0.0"/>
     </joint>
 
-    <!-- 저마찰 + tool_tip 전용 자체 충돌 활성화 (DetachableJoint 결합 시에도 비드와 충돌 유지) -->
+    <!-- 저마찰 설정 -->
     <gazebo reference="tool_tip">
-      <self_collide>true</self_collide>
       <mu1>0.02</mu1>
       <mu2>0.02</mu2>
     </gazebo>
 
-    <!-- Gazebo Force/Torque 센서 (현실적 미세 노이즈 0.2N 포함) -->
+    <!-- Gazebo Force/Torque 센서 -->
     <gazebo reference="torch_mount_joint">
       <preserveFixedJoint>true</preserveFixedJoint>
       <sensor name="torch_ft_sensor" type="force_torque">

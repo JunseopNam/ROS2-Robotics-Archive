@@ -1,4 +1,4 @@
-# 2줄 x 24개 울퉁불퉁 비드 10N 힘 유지 협동 용접 설정
+# 2줄 x 24개 울퉁불퉁 비드 10N 힘 유지 협동 용접 설정 (로봇 1/2 별개 모델 분리 버전)
 plate_spawn: [1.20, 0.62, 0.625]
 plate_hold_center: [0.570, 0.0, 0.700]
 seam_length: 0.30
@@ -6,7 +6,7 @@ num_beads: 24
 bead_radius: 0.0080
 upper_dz: 0.032
 lower_dz: -0.032
-weld_x_nom: 0.558
+weld_x_nom: 0.556
 approach_dx: 0.065
 weld_sec_per_line: 12.0
 target_force_n: 10.0

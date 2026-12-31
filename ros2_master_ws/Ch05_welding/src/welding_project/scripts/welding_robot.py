@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""듀얼 FR3 협동 용접 시퀀스 제어 노드 (마그네틱 이송 -> 2줄 x 24비드 10N 힘 유지 순차 용접 -> 원위치 반납)"""
+"""분리된 듀얼 FR3 협동 용접 시퀀스 제어 노드 (/r1, /r2 네임스페이스)"""
 import os
 import threading
 import time
@@ -11,7 +11,6 @@ from builtin_interfaces.msg import Duration
 from rclpy.node import Node
 from std_msgs.msg import Bool, Empty, Float64
 from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
-import tf2_ros
 
 
 R1_JOINTS = [f'r1_fr3_joint{i}' for i in range(1, 8)]
@@ -31,23 +30,23 @@ class DualWeldingRobot(Node):
         self.target_force = float(self.cfg.get('target_force_n', 10.0))
         self.force_tol = float(self.cfg.get('force_tol_n', 2.0))
 
-        # 로봇 1(용접), 로봇 2(핸들링) 궤적 Publisher
-        self.welder_pub = self.create_publisher(JointTrajectory, '/welder_controller/joint_trajectory', 10)
-        self.handler_pub = self.create_publisher(JointTrajectory, '/handler_controller/joint_trajectory', 10)
+        # 로봇 1(/r1), 로봇 2(/r2) 궤적 Publisher
+        self.welder_pub = self.create_publisher(JointTrajectory, '/r1/welder_controller/joint_trajectory', 10)
+        self.handler_pub = self.create_publisher(JointTrajectory, '/r2/handler_controller/joint_trajectory', 10)
 
         # 힘 제어 ON/OFF + F/T 공중 영점(Tare) Publisher
-        self.force_en_pub = self.create_publisher(Bool, '/welder_controller/force_control_enable', 10)
-        self.tare_pub = self.create_publisher(Empty, '/welder_controller/tare', 10)
+        self.force_en_pub = self.create_publisher(Bool, '/r1/welder_controller/force_control_enable', 10)
+        self.tare_pub = self.create_publisher(Empty, '/r1/welder_controller/tare', 10)
 
         # 실시간 접촉력(N) 및 스프링 변위(mm) 구독
         self.cur_force = 0.0
         self.cur_spring_mm = 0.0
         self.force_sub = self.create_subscription(
-            Float64, '/welder_controller/contact_force',
+            Float64, '/r1/welder_controller/contact_force',
             lambda msg: setattr(self, 'cur_force', msg.data), 10
         )
         self.spring_sub = self.create_subscription(
-            Float64, '/welder_controller/spring_pos_mm',
+            Float64, '/r1/welder_controller/spring_pos_mm',
             lambda msg: setattr(self, 'cur_spring_mm', msg.data), 10
         )
 
@@ -58,9 +57,6 @@ class DualWeldingRobot(Node):
         # 시작 트리거 (/weld)
         self.sub = self.create_subscription(Empty, '/weld', self.on_weld, 10)
 
-        self.tf_buffer = tf2_ros.Buffer()
-        self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
-
         self.is_running = False
         self.ready_timer = self.create_timer(0.5, self.check_ready)
 
@@ -68,7 +64,6 @@ class DualWeldingRobot(Node):
         if (
             self.welder_pub.get_subscription_count() > 0
             and self.handler_pub.get_subscription_count() > 0
-            and self.tf_buffer.can_transform('world', 'tool_tip', rclpy.time.Time())
         ):
             self.ready_timer.cancel()
             threading.Thread(target=self.init_detach, daemon=True).start()
@@ -78,7 +73,7 @@ class DualWeldingRobot(Node):
         for _ in range(3):
             self.mag_detach_pub.publish(Empty())
             time.sleep(0.2)
-        self.get_logger().info('준비됨 (/weld 토픽 대기 중 - 2줄 x 24비드 10N 힘 유지 협동 용접)')
+        self.get_logger().info('준비됨 (/weld 토픽 대기 중 - 분리형 듀얼 로봇 10N 협동 용접)')
 
     def on_weld(self, _msg):
         if self.is_running:
@@ -122,7 +117,6 @@ class DualWeldingRobot(Node):
             time.sleep(0.02)
 
     def sample_bead_force(self, sec):
-        """비드 1개 구간을 지나는 동안 접촉력(평균/최소/최대)과 스프링 변위 측정"""
         start = self.get_clock().now()
         samples = []
         spring_samples = []
@@ -165,10 +159,8 @@ class DualWeldingRobot(Node):
 
     def run_sequence(self):
         try:
-            # 1. 로봇 2: 공급 책상에서 철판 흡착 -> 공중 작업공간(z=0.70m)에 고정 유지
             self.run_steps(self.handler_pub, R2_JOINTS, self.motion['handler_pick_and_hold'])
 
-            # 2. 로봇 1: 2줄 용접선(각 24개 비드) 순차 용접 (로봇 2는 고정 유지)
             f_low = self.target_force - self.force_tol
             f_high = self.target_force + self.force_tol
 
@@ -176,7 +168,6 @@ class DualWeldingRobot(Node):
                 self.get_logger().info(f'========== {line["name"]} 시작 ==========')
                 self.run_steps(self.welder_pub, R1_JOINTS, line['before'])
 
-                # 10N 힘 유지 제어 ON 후 안정화 대기
                 self.force_en_pub.publish(Bool(data=True))
                 self.wait_sim(0.6)
 
@@ -215,12 +206,8 @@ class DualWeldingRobot(Node):
 
                 self.run_steps(self.welder_pub, R1_JOINTS, line['after'])
 
-            # 3. 로봇 1: Idle 복귀
             self.run_steps(self.welder_pub, R1_JOINTS, self.motion['welder_finish'])
-
-            # 4. 로봇 2: 철판을 원래 자리(공급 책상)로 반납 -> Idle 복귀
             self.run_steps(self.handler_pub, R2_JOINTS, self.motion['handler_return'])
-
             self.get_logger().info('전체 협동 용접 시퀀스 완료! (2줄 x 24비드 용접 및 원위치 반납)')
         finally:
             self.force_en_pub.publish(Bool(data=False))

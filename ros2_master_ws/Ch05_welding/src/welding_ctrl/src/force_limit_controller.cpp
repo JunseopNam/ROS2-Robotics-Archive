@@ -42,7 +42,7 @@ public:
       auto_declare<double>("force_ki", 2.5);
       auto_declare<double>("min_spring_effort", -5.0);
       auto_declare<double>("max_spring_effort", 20.0);
-      auto_declare<double>("spring_contact_limit", 0.010);
+      auto_declare<double>("spring_contact_limit", 0.020);
       auto_declare<int>("pub_divider", 2);
     } catch (const std::exception & e) {
       RCLCPP_ERROR(get_node()->get_logger(), "on_init 예외: %s", e.what());
@@ -309,7 +309,7 @@ public:
       [[maybe_unused]] const bool ok = command_interfaces_[cmd_idx_[i]].set_value(q_ref[i]);
     }
 
-    // 2. 토치 스프링 축: 울퉁불퉁한 비드 표면 위에서 ~10N 접촉력 유지 (PI + 피드포워드 + 댐핑)
+    // 2. 토치 스프링 축: 울퉁불퉁한 비드 표면 위에서 ~10N 접촉력 유지
     double cur_force = 0.0;
     bool fc_on = false;
     if (std::unique_lock<std::mutex> lock(ft_mutex_, std::try_to_lock); lock.owns_lock()) {
@@ -331,7 +331,6 @@ public:
         }
 
         double p_term = 0.0;
-        // 램프업 완료 후 접촉 범위(q_s < spring_contact_limit_)일 때만 F/T 피드백 보정
         if (std::abs(f_ramp_ - target_force_) < 0.1 && q_s < spring_contact_limit_) {
           const double f_err = target_force_ - cur_force;
           p_term = force_kp_ * f_err;
@@ -341,7 +340,6 @@ public:
           f_ramp_ + f_trim_ + p_term - spring_d_ * qd_s,
           min_spring_effort_, max_spring_effort_);
       } else {
-        // 비용접 구간: 부드러운 스프링으로 원점(0) 유지 (초기 접촉 충격 방지)
         tau_s = std::clamp(
           -spring_k_ * q_s - spring_d_ * qd_s,
           min_spring_effort_, max_spring_effort_);
@@ -416,7 +414,7 @@ private:
   double target_force_{10.0}, spring_k_{150.0}, spring_d_{4.0};
   double force_ramp_rate_{25.0}, force_kp_{0.35}, force_ki_{2.5};
   double min_spring_effort_{-5.0}, max_spring_effort_{20.0};
-  double spring_contact_limit_{0.010};
+  double spring_contact_limit_{0.020};
 
   std::vector<int> pos_idx_, cmd_idx_;
   int sp_pos_idx_{-1}, sp_vel_idx_{-1}, sp_cmd_idx_{-1};

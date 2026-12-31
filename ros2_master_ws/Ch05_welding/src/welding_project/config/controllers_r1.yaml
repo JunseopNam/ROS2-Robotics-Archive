@@ -1,0 +1,33 @@
+/r1/controller_manager:
+  ros__parameters:
+    update_rate: 100
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    welder_controller:
+      type: welding_ctrl/ForceLimitController
+
+/r1/welder_controller:
+  ros__parameters:
+    joints:
+      - r1_fr3_joint1
+      - r1_fr3_joint2
+      - r1_fr3_joint3
+      - r1_fr3_joint4
+      - r1_fr3_joint5
+      - r1_fr3_joint6
+      - r1_fr3_joint7
+    initial_positions: [0.0, -0.85, 0.0, -2.35, 0.0, 1.6, 0.785]
+    spring_joint: "torch_spring_joint"
+    ft_topic: "/torch/ft"
+    target_force: 10.0
+    spring_k: 150.0
+    spring_d: 4.0
+    force_ramp_rate: 25.0
+    force_kp: 0.35
+    force_ki: 2.5
+    min_spring_effort: -5.0
+    max_spring_effort: 20.0
+    spring_contact_limit: 0.020
+    pub_divider: 2
